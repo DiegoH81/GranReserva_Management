@@ -52,7 +52,12 @@ export function VenueDrawer(props : VenueDrawerProps)
 
     return (
         <Group>
-            <Line points = {points} closed fill = "#fafafa" stroke = "#333" strokeWidth = {2} />
+            <Line
+                name = "floor"
+                points = {points}
+                closed fill = "#fafafa"
+                stroke = "#333"
+                strokeWidth = {2} />
             {fixtures}
         </Group>
     )

@@ -1,6 +1,5 @@
-import { Stage, Layer } from "react-konva";
-import { TableDrawer } from "./features/layout-editor/TableDrawer";
-import { VenueDrawer } from "./features/layout-editor/VenueDrawer";
+import { LayoutEditor } from "./features/layout-editor/LayoutEditor";
+
 import type { Table } from "../shared/schemas/Table";
 import type { Venue } from "../shared/schemas/Venue";
 
@@ -34,24 +33,7 @@ const testVenue : Venue = {
     ]
 };
 
-const testTable : Table = {
-    id: 1,
-    geometry: { shape: "round", diameter: 90 },
-    x: 350,
-    y: 220,
-    rotation: 0,
-    num_chairs: 6,
-    design: { table_cloth_color: "#f5deb3", table_runner: "#8b0000" }
-};
-
 export default function App()
 {
-    return (
-        <Stage width = {600} height = {400}>
-            <Layer>
-                <VenueDrawer venue = {testVenue} />
-                <TableDrawer table = {testTable} />
-            </Layer>
-        </Stage>
-    );
+    return <LayoutEditor venue = {testVenue} />;
 }
