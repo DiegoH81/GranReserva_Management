@@ -5,19 +5,29 @@ export type Point = {
     y: number;
 };
 
-export type FixtureKind = "column" | "door" | "bar" | "stage";
+export type FixtureKind = "column" | "door" | "opening" | "bar" | "stage";
 
 export type Fixture = {
     id: number;
     kind: FixtureKind;
+    label?: string;
     geometry: TableGeometry;
     x: number;
     y: number;
     rotation: number;
 };
 
+export type Floor = {
+    id: number;
+    name: string;
+    width: number;
+    height: number;
+    background: string;
+};
+
 export type Venue = {
     id: number;
+    floorId: number;
     name: string;
     outline: Point[];
     fixtures: Fixture[];

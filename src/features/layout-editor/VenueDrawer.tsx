@@ -5,7 +5,11 @@ type VenueDrawerProps = {
     venue : Venue;
 };
 
-const FIXTURE_COLOR = "#555";
+const FLOOR_FILL = "#f3e3c8";
+const FLOOR_STROKE = "#b8864b";
+const COLUMN_COLOR = "#3b342e";
+const DOOR_COLOR = "#c2410c";
+const OPENING_COLOR = "#16a34a";
 
 export function VenueDrawer(props : VenueDrawerProps)
 {
@@ -24,10 +28,16 @@ export function VenueDrawer(props : VenueDrawerProps)
         const geometry = f.geometry;
         let body;
 
+         let color = COLUMN_COLOR;
+        if (f.kind === "door")
+            color = DOOR_COLOR;
+        else if (f.kind === "opening")
+            color = OPENING_COLOR;
+
         if (geometry.shape === "round")
         {
             body = <Circle radius = {geometry.diameter / 2}
-                           fill = {FIXTURE_COLOR}
+                           fill = {color}
                     />;
         }
         else
@@ -38,13 +48,13 @@ export function VenueDrawer(props : VenueDrawerProps)
                     y = {-geometry.height / 2}
                     width = {geometry.width}
                     height = {geometry.height}
-                    fill = {FIXTURE_COLOR}
+                    fill = {color}
                 />
             );
         }
 
         fixtures.push(
-            <Group key = {f.id} x = {f.x} y = {f.y} rotation = {f.rotation}>
+            <Group key = {f.id} x = {f.x} y = {f.y} rotation = {f.rotation} listening = {false}>
                 {body}
             </Group>
         );
@@ -55,9 +65,11 @@ export function VenueDrawer(props : VenueDrawerProps)
             <Line
                 name = "floor"
                 points = {points}
-                closed fill = "#fafafa"
-                stroke = "#333"
-                strokeWidth = {2} />
+                closed
+                fill = "FLOOR_FILL"
+                stroke = "FLOOR_STROKE"
+                strokeWidth = {2}
+                strokeScaleEnabled = {false} />
             {fixtures}
         </Group>
     )

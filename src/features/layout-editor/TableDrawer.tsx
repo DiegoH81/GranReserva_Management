@@ -27,6 +27,7 @@ export function TableDrawer(props : TableDrawerProps)
                 shadowColor = "#2563eb"
                 shadowBlur = {props.selected ? 15 : 0}
                 shadowOpacity = {0.6}
+                strokeScaleEnabled = {false}
             />
         );
     }
@@ -43,6 +44,7 @@ export function TableDrawer(props : TableDrawerProps)
                 shadowColor = "#2563eb"
                 shadowBlur = {props.selected ? 15 : 0}
                 shadowOpacity = {0.6}
+                strokeScaleEnabled = {false}
             />
         );
     }
