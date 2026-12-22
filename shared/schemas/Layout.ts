@@ -1,6 +1,6 @@
 import type { Table } from "./Table"
 
-export type Quote = {
+export type Layout = {
     id: number;
     venueId: number;
     name: string;
