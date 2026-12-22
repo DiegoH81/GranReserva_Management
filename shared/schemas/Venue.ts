@@ -28,6 +28,8 @@ export type Floor = {
 export type Venue = {
     id: number;
     floorId: number;
+    capacity: number;
+    active: boolean;
     name: string;
     outline: Point[];
     fixtures: Fixture[];

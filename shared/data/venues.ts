@@ -13,7 +13,8 @@ export const VENUES : Venue[] = [
         ],
         fixtures: [
             { id: 1, kind: "opening", label: "Abierto a la pérgola", geometry: { shape: "rect", width: 10.81, height: 0.15 }, x: 21.7, y: 29.11, rotation: 180 }
-        ]
+        ],
+        capacity: 90, active: true,
     },
     {
         id: 2,
@@ -29,7 +30,8 @@ export const VENUES : Venue[] = [
             { id: 1, kind: "opening", label: "Abierto al comedor nuevo", geometry: { shape: "rect", width: 10.81, height: 0.15 }, x: 21.7, y: 29.04, rotation: 180 },
             { id: 2, kind: "opening", label: "Abierto al patio", geometry: { shape: "rect", width: 8.5, height: 0.15 }, x: 19.83, y: 21.57, rotation: 180 },
             { id: 3, kind: "opening", label: "Abierto al pasillo de cocina", geometry: { shape: "rect", width: 7.47, height: 0.15 }, x: 15.58, y: 25.31, rotation: 90 }
-        ]
+        ],
+        capacity: 60, active: true,
     },
     {
         id: 3,
@@ -76,7 +78,8 @@ export const VENUES : Venue[] = [
             { id: 6, kind: "door", label: "Puerta al patio", geometry: { shape: "rect", width: 2.13, height: 0.15 }, x: 20.02, y: 16.07, rotation: 180 },
             { id: 7, kind: "door", label: "Puerta a cochera", geometry: { shape: "rect", width: 2.12, height: 0.15 }, x: 12.46, y: 7.52, rotation: 90 },
             { id: 8, kind: "opening", label: "Pasillo a baños", geometry: { shape: "rect", width: 1.44, height: 0.15 }, x: 23.36, y: 15.42, rotation: 180 }
-        ]
+        ],
+        capacity: 100, active: true,
     },
     {
         id: 4,
@@ -90,7 +93,8 @@ export const VENUES : Venue[] = [
         ],
         fixtures: [
             { id: 1, kind: "door", label: "Puerta a escalera", geometry: { shape: "rect", width: 1.2, height: 0.15 }, x: 11.28, y: 17.81, rotation: 180 }
-        ]
+        ],
+        capacity: 45, active: true,
     },
     {
         id: 5,
@@ -134,6 +138,7 @@ export const VENUES : Venue[] = [
             { id: 4, kind: "column", geometry: { shape: "round", diameter: 0.4 }, x: 17.51, y: 15.4, rotation: 0 },
             { id: 5, kind: "door", label: "Puerta a escalera principal", geometry: { shape: "rect", width: 1.6, height: 0.15 }, x: 14.49, y: 14.79, rotation: -140.06 },
             { id: 6, kind: "opening", label: "Escalera a baños", geometry: { shape: "rect", width: 1.3, height: 0.15 }, x: 22.97, y: 14.73, rotation: 115.58 }
-        ]
+        ],
+        capacity: 100, active: true,
     }
 ];
