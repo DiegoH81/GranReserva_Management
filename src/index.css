@@ -20,7 +20,8 @@
     --color-red: #a64b4b;
     --color-red-bg: #f8eaea;
 
-    --font-serif: Georgia, serif;
+    --font-sans: "Inter Variable", system-ui, sans-serif;
+    --font-serif: "Fraunces Variable", Georgia, serif;
 }
 
 body
