@@ -3,7 +3,7 @@ import type React from "react";
 type ButtonProps = {
     variant?: "primary" | "default";
     children: React.ReactNode;
-    onClick: () => void;
+    onClick?: () => void;
 };
 
 
