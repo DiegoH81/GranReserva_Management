@@ -2,6 +2,7 @@ import { Navigate, Route, Routes } from "react-router";
 import { AppLayout } from "./components/layout/AppLayout";
 import { LayoutPage } from "./features/layout-editor/LayoutPage";
 import { QuotesPage } from "./features/quotes/QuotesPage";
+import { CalendarPage } from "./features/calendar/CalendarPage";
 
 export default function App()
 {
@@ -11,6 +12,7 @@ export default function App()
                 <Route index element = {<Navigate to = "/quotes" replace />} />
                 <Route path = "/layouts" element = {<LayoutPage />} />
                 <Route path = "/quotes" element = {<QuotesPage />} />
+                <Route path = "/calendar" element = {<CalendarPage />} />
                 <Route path = "*" element = {<p>Próximamente</p>} />
             </Route>
         </Routes>

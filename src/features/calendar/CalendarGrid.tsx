@@ -28,7 +28,7 @@ export function CalendarGrid(props: CalendarGridProps)
     }
 
     return (
-        <div className="flex">
+        <div className="flex flex-col">
             <div className = "grid grid-cols-7">
                 {WEEKDAYS.map((name) => (
                     <div key = {name}>{name}</div>
