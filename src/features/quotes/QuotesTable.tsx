@@ -1,4 +1,8 @@
+import { format, parseISO } from "date-fns";
+import { es } from "date-fns/locale";
+
 import type { Status } from '../../../shared/schemas/Quote'
+import { StatusBadge } from '../../components/StatusBadge';
 
 export type RowProps = {
     id: number;
@@ -16,7 +20,6 @@ export type RowProps = {
 
 function QuoteRow(props: RowProps)
 {
-
     return (
         <tr>
             <td>
@@ -24,14 +27,14 @@ function QuoteRow(props: RowProps)
                 <div>{props.eventType}</div>
             </td>
             <td>
-                <div>{props.date}</div>
+                <div>{format(parseISO(props.date), "EEE dd MMM", { locale: es })}</div>
                 <div>{props.startTime} – {props.endTime}</div>
             </td>
             <td>{props.venueName}</td>
             <td>{props.guestCount}</td>
             <td>{props.total}</td>
             <td>{props.due}</td>
-            <td>{props.status}</td>
+            <td> <StatusBadge status = {props.status} /> </td>
         </tr>
     )
 }
