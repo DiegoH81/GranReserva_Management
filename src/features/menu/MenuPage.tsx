@@ -1,8 +1,10 @@
+import { useState } from "react";
+
 import { RecipeTable } from "./RecipeTable";
 import { Panel } from "../../components/Panel";
 
-import type { InventoryItem } from "../../../shared/schemas/Inventory";
-import type { ProductItem } from "../../../shared/schemas/Inventory";
+import type { InventoryItem, ProductItem } from "../../../shared/schemas/Inventory";
+import type { Course } from "../../../shared/schemas/Quote";
 
 export const SAMPLE_INVENTORY: InventoryItem[] = [
     { id: 1, name: "Pierna de cerdo", category: "food", unit: "kg", unitCost: 22, minStock: 20, currentStock: 38, active: true },
@@ -23,12 +25,48 @@ export const SAMPLE_RECIPES: ProductItem[] = [
     { productId: 2, itemId: 5, quantity: 0.12 },
 ];
 
+const COURSE_LABEL: Record<Course, string> = {
+    cocktail: "Cóctel",
+    beverage: "Bebida",
+    appetizer: "Bocadito",
+    starter: "Entrada",
+    main: "Fondo",
+    dessert: "Postre",
+};
+
 export function MenuPage()
 {
+    const [dishName, setName] = useState<string>("");
+    const [course, setCourse] = useState<Course>("main");
+
     const recipe = SAMPLE_RECIPES.filter((line) => line.productId === 1);
-    
     return (
         <Panel>
+            <div className = "grid grid-cols-2 gap-4">
+                <label className = "flex flex-col gap-1.5 text-sm font-semibold">
+                    Nombre del plato
+                    <input
+                        value={dishName}
+                        placeholder="Introduzca el nombre del plato"
+                        onChange={(e)=>setName(e.target.value)}
+                        className = "rounded-lg border border-line bg-paper px-4 py-2.5 text-sm font-normal"
+                    />
+                </label>
+
+                <label className = "flex flex-col gap-1.5 text-sm font-semibold">
+                    Tiempo
+                    <select
+                        value = {course}
+                        onChange = {(e) => setCourse(e.target.value as Course)}
+                        className = "rounded-lg border border-line bg-paper px-4 py-2.5 text-sm font-normal"
+                    >
+                        {Object.entries(COURSE_LABEL).map(([value, label]) => (
+                            <option key = {value} value = {value}>{label}</option>
+                        ))}
+                    </select>
+                </label>
+            </div>
+
             <RecipeTable recipe = {recipe} inventory = {SAMPLE_INVENTORY} />
         </Panel>
     )
