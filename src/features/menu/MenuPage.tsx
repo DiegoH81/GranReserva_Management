@@ -126,6 +126,7 @@ export function MenuPage()
                             </select>
                         </label>
                     </div>
+                    
                     <RecipeTable recipe = {selectedProductItems} inventory = {SAMPLE_INVENTORY} />
 
                     <div className="grid grid-cols-3 gap-4">
