@@ -6,7 +6,9 @@ import { Panel } from "../../components/Panel";
 import { RecipeTable } from "./RecipeTable";
 import { ProductList } from "./ProductList";
 import { COURSE_LABEL } from "./labels"
+import { IngredientPicker } from "./IngredientPicker";
 import { getRecipeCost } from "./recipeCost";
+import { Modal } from "../../components/Modal";
 
 import type { Product, InventoryItem, ProductItem } from "../../../shared/schemas/Inventory";
 import type { Course } from "../../../shared/schemas/Quote";
@@ -44,41 +46,72 @@ export const SAMPLE_RECIPES: ProductItem[] = [
     { productId: 4, itemId: 4, quantity: 0.08 },
 ];
 
+const initialId: number = 1;
+
 export function MenuPage()
 {
+    const [showPicker, setShowPicker] = useState<boolean>(false);
+
     const [products, setProducts] = useState<Product[]>(SAMPLE_PRODUCTS);
-    const [selectedId, setSelectedId] = useState<number>(1);
+    const [selectedId, setSelectedId] = useState<number | null>(initialId);
+
+    const [draft, setDraft] = useState<Product>(SAMPLE_PRODUCTS[initialId]);
+    const [draftRecipe, setDraftRecipe] = useState<ProductItem[]>(
+        SAMPLE_RECIPES.filter((line) => line.productId === initialId)
+    );
 
     const [searchField, setSearch] = useState<string>("");
 
-    const selected = products.find((p) => p.id === selectedId);
-    if (!selected)
-        return null;
-
     // Money
-    const selectedProductItems = SAMPLE_RECIPES.filter((item) => (item.productId === selectedId));
-    const portionCost = getRecipeCost(selectedProductItems, SAMPLE_INVENTORY);
+    const portionCost = getRecipeCost(draftRecipe, SAMPLE_INVENTORY);
 
-    const margin = selected.price - portionCost;
-    const marginPercent = selected.price > 0 ? (margin / selected.price) * 100 : 0;
+    const margin = draft.price - portionCost;
+    const marginPercent = draft.price > 0 ? (margin / draft.price) * 100 : 0;
 
-    
+    // Update dish
     function updateDish(changes: Partial<Product>)
     {
-        const updated: Product[] = [];
+        setDraft({ ...draft, ...changes });
+    }
 
-        for (const p of products)
+    function eraseItemRecipe(itemId: number)
+    {
+        const updated: ProductItem[] = [];
+
+        for (const p of draftRecipe)
         {
-            if (p.id === selectedId)
-                updated.push({ ...p, ...changes });
-            else
+            if (p.itemId !== itemId)
                 updated.push(p);
         }
-        setProducts(updated);
+        setDraftRecipe(updated);
+    }
+
+    function changeQuantity(itemId: number, quantity: number)
+    {
+        const updated: ProductItem[] = [];
+        for (const line of draftRecipe)
+        {
+            if (line.itemId === itemId)
+                updated.push({ ...line, quantity: quantity });
+            else
+                updated.push(line);
+        }
+        setDraftRecipe(updated);
+    }
+
+    function addIngredients(itemIds: number[])
+    {
+        const newLines: ProductItem[] = [];
+        for (const itemId of itemIds)
+            newLines.push({ productId: selectedId ?? 0, itemId: itemId, quantity: 0 });
+
+        setDraftRecipe([...draftRecipe, ...newLines]);
+        setShowPicker(false);
     }
 
     const filteredProducts: Product[] = [];
 
+    // Filter side list
     for (const row of products)
     {
         if (!row.name.toLowerCase().includes(searchField.toLowerCase()))
@@ -105,7 +138,11 @@ export function MenuPage()
                             onChange={(e)=>setSearch(e.target.value)}
                             className = "w-full roundomed-lg border border-line bg-paper px-4 py-2.5 text-sm"
                         />
-                        <ProductList products = {filteredProducts} selectedId = {selectedId} onSelect = {setSelectedId}/>
+                        <ProductList
+                            products = {filteredProducts}
+                            selectedId = {selectedId}
+                            onSelect = {setSelectedId}
+                        />
                     </div>
                 </Panel>
 
@@ -115,7 +152,7 @@ export function MenuPage()
                             <label className = "flex flex-col gap-1.5 text-sm font-semibold">
                                 Nombre del plato
                                 <input
-                                    value={selected.name}
+                                    value={draft.name}
                                     placeholder="Introduzca el nombre del plato"
                                     onChange={(e)=>updateDish({name: e.target.value})}
                                     className = "rounded-lg border border-line bg-paper px-4 py-2.5 text-sm font-normal"
@@ -125,7 +162,7 @@ export function MenuPage()
                             <label className = "flex flex-col gap-1.5 text-sm font-semibold">
                                 Tiempo
                                 <select
-                                    value = {selected.course}
+                                    value = {draft.course}
                                     onChange={(e)=>updateDish({course: e.target.value as Course})}
                                     className = "rounded-lg border border-line bg-paper px-4 py-2.5 text-sm font-normal"
                                 >
@@ -136,14 +173,27 @@ export function MenuPage()
                             </label>
                         </div>
                         
-                        <RecipeTable recipe = {selectedProductItems} inventory = {SAMPLE_INVENTORY} />
+
+                        <Button
+                            type = "button"
+                            onClick = {() => setShowPicker(true)}
+                        >
+                            + Agregar ingrediente
+                        </Button>
+
+                        <RecipeTable
+                            onRemove={eraseItemRecipe}
+                            recipe = {draftRecipe}
+                            inventory = {SAMPLE_INVENTORY}
+                            onChangeQuantity={changeQuantity}
+                        />
 
                         <div className="grid grid-cols-3 gap-4">
                             <div>
                                 Costo por porcion - {portionCost.toFixed(2)}
                             </div>
                             <div>
-                                Precio de venta - {selected.price}
+                                Precio de venta - {draft.price}
                             </div>
                             <div>
                                 Margen de ganancia - {marginPercent.toFixed(0)} %
@@ -153,6 +203,17 @@ export function MenuPage()
                     </div>
                 </Panel>
             </div>
+
+            {showPicker && (
+                <Modal title = "Agregar ingredientes" onClose = {() => setShowPicker(false)}>
+                    <IngredientPicker
+                        inventory = {SAMPLE_INVENTORY}
+                        usedIds = {draftRecipe.map((line) => line.itemId)}
+                        onAdd = {addIngredients}
+                        onCancel = {() => setShowPicker(false)}
+                    />
+                </Modal>
+            )}
         </div>
     )
 }

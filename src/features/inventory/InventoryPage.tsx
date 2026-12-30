@@ -6,18 +6,11 @@ import { Modal } from "../../components/Modal";
 import { InventoryForm } from "./InventoryForm";
 import { Panel } from "../../components/Panel";
 import { InventoryTable } from "./InventoryTable";
+import { FILTERS } from "./label";
 
 import type { InventoryItem, ItemCategory } from "../../../shared/schemas/Inventory"
+import type { Filter } from "./label";
 
-type Filter = ItemCategory  | "all";
-
-
-const FILTERS: { value: Filter; label: string }[] = [
-    { value: "all", label: "Todos" },
-    { value: "food", label: "Insumos" },
-    { value: "liquor", label: "Licores" },
-    { value: "beverage", label: "Bebidas" },
-];
 
 const SAMPLE_INVENTORY: InventoryItem[] = [
     { id: 1, name: "Pierna de cerdo", category: "food", unit: "kg", unitCost: 22, minStock: 20, currentStock: 38, active: true },
@@ -29,7 +22,6 @@ const SAMPLE_INVENTORY: InventoryItem[] = [
     { id: 7, name: "Cerveza (caja 12)", category: "beverage", unit: "unit", unitCost: 60, minStock: 6, currentStock: 15, active: true },
     { id: 8, name: "Gaseosa 3 L", category: "beverage", unit: "unit", unitCost: 9.5, minStock: 10, currentStock: 30, active: true },
 ];
-
 
 export function InventoryPage()
 {
