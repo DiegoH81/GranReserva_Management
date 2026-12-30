@@ -37,15 +37,7 @@ export function RecipeTable(props: RecipeTableProps)
 {
     const recipe = props.recipe;
     const inventory = props.inventory;
-
-    let totalCost = 0.0;
-    for (const recipeItem of recipe)
-    {
-        const ingredient = inventory.find((i) => i.id === recipeItem.itemId);
-        if (ingredient)
-            totalCost += ingredient.unitCost * recipeItem.quantity;
-    }
-
+    
     return (
         <div>
             <table>
@@ -73,15 +65,6 @@ export function RecipeTable(props: RecipeTableProps)
                         )
                     })}
                 </tbody>
-                <tfoot>
-                    <tr>
-                        <td>Costo por porción</td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td>{totalCost.toFixed(2)}</td>
-                    </tr>
-                </tfoot>
             </table>
 
 
