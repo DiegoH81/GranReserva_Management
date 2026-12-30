@@ -1,11 +1,11 @@
 import type { InventoryItem, ItemCategory, ItemUnit } from "../../../shared/schemas/Inventory"
 
-type InventoryRowProps = {
+export type InventoryRowProps = {
     item: InventoryItem;
 };
 
 
-const CATEGORY_LABEL: Record<ItemCategory, string> = {
+export const CATEGORY_LABEL: Record<ItemCategory, string> = {
     food: "Insumo",
     liquor: "Licor",
     beverage: "Bebida",
