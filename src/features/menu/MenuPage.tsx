@@ -1,10 +1,11 @@
 import { useState } from "react";
 
+import { PageHeader } from "../../components/layout/PageHeader";
+import { Button } from "../../components/Button";
 import { Panel } from "../../components/Panel";
 import { RecipeTable } from "./RecipeTable";
 import { ProductList } from "./ProductList";
 import { COURSE_LABEL } from "./labels"
-
 import { getRecipeCost } from "./recipeCost";
 
 import type { Product, InventoryItem, ProductItem } from "../../../shared/schemas/Inventory";
@@ -87,62 +88,71 @@ export function MenuPage()
     }
 
     return (
-        <div className="grid grid-cols-2 gap-4">
-            <Panel>
-                <div className = "flex flex-col gap-3">
-                    <input
-                        value={searchField}
-                        placeholder="Introduzca el nombre del plato a buscar"
-                        onChange={(e)=>setSearch(e.target.value)}
-                        className = "w-full roundomed-lg border border-line bg-paper px-4 py-2.5 text-sm"
-                    />
-                    <ProductList products = {filteredProducts} selectedId = {selectedId} onSelect = {setSelectedId}/>
-                </div>
-            </Panel>
-
-            <Panel>
-                <div>
-                    <div className = "grid grid-cols-2 gap-4">
-                        <label className = "flex flex-col gap-1.5 text-sm font-semibold">
-                            Nombre del plato
-                            <input
-                                value={selected.name}
-                                placeholder="Introduzca el nombre del plato"
-                                onChange={(e)=>updateDish({name: e.target.value})}
-                                className = "rounded-lg border border-line bg-paper px-4 py-2.5 text-sm font-normal"
-                            />
-                        </label>
-
-                        <label className = "flex flex-col gap-1.5 text-sm font-semibold">
-                            Tiempo
-                            <select
-                                value = {selected.course}
-                                onChange={(e)=>updateDish({course: e.target.value as Course})}
-                                className = "rounded-lg border border-line bg-paper px-4 py-2.5 text-sm font-normal"
-                            >
-                                {Object.entries(COURSE_LABEL).map(([value, label]) => (
-                                    <option key = {value} value = {value}>{label}</option>
-                                ))}
-                            </select>
-                        </label>
+        <div className="flex flex-col gap-4">
+            <PageHeader 
+                eyebrow="Catálogo del restaurante"
+                title="Carta y recetas"
+                subtitle="Controla tus platos, ingredientes y rentabilidad por porción"
+                action={<Button variant="primary">+ Nuevo plato</Button>}
+            />
+        
+            <div className="grid grid-cols-2 gap-4">
+                <Panel>
+                    <div className = "flex flex-col gap-3">
+                        <input
+                            value={searchField}
+                            placeholder="Introduzca el nombre del plato a buscar"
+                            onChange={(e)=>setSearch(e.target.value)}
+                            className = "w-full roundomed-lg border border-line bg-paper px-4 py-2.5 text-sm"
+                        />
+                        <ProductList products = {filteredProducts} selectedId = {selectedId} onSelect = {setSelectedId}/>
                     </div>
-                    
-                    <RecipeTable recipe = {selectedProductItems} inventory = {SAMPLE_INVENTORY} />
+                </Panel>
 
-                    <div className="grid grid-cols-3 gap-4">
-                        <div>
-                            Costo por porcion - {portionCost.toFixed(2)}
+                <Panel>
+                    <div>
+                        <div className = "grid grid-cols-2 gap-4">
+                            <label className = "flex flex-col gap-1.5 text-sm font-semibold">
+                                Nombre del plato
+                                <input
+                                    value={selected.name}
+                                    placeholder="Introduzca el nombre del plato"
+                                    onChange={(e)=>updateDish({name: e.target.value})}
+                                    className = "rounded-lg border border-line bg-paper px-4 py-2.5 text-sm font-normal"
+                                />
+                            </label>
+
+                            <label className = "flex flex-col gap-1.5 text-sm font-semibold">
+                                Tiempo
+                                <select
+                                    value = {selected.course}
+                                    onChange={(e)=>updateDish({course: e.target.value as Course})}
+                                    className = "rounded-lg border border-line bg-paper px-4 py-2.5 text-sm font-normal"
+                                >
+                                    {Object.entries(COURSE_LABEL).map(([value, label]) => (
+                                        <option key = {value} value = {value}>{label}</option>
+                                    ))}
+                                </select>
+                            </label>
                         </div>
-                        <div>
-                            Precio de venta - {selected.price}
+                        
+                        <RecipeTable recipe = {selectedProductItems} inventory = {SAMPLE_INVENTORY} />
+
+                        <div className="grid grid-cols-3 gap-4">
+                            <div>
+                                Costo por porcion - {portionCost.toFixed(2)}
+                            </div>
+                            <div>
+                                Precio de venta - {selected.price}
+                            </div>
+                            <div>
+                                Margen de ganancia - {marginPercent.toFixed(0)} %
+                            </div>
                         </div>
-                        <div>
-                            Margen de ganancia - {marginPercent.toFixed(0)} %
-                        </div>
+
                     </div>
-
-                </div>
-            </Panel>
+                </Panel>
+            </div>
         </div>
     )
 }

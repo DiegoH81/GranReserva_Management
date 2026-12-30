@@ -1,5 +1,7 @@
 import { useState } from "react";
 
+import { PageHeader } from "../../components/layout/PageHeader";
+import { Button } from "../../components/Button";
 import { Panel } from "../../components/Panel";
 import { InventoryTable } from "./InventoryTable";
 
@@ -44,6 +46,13 @@ export function InventoryPage()
     
     return (
         <div className = "flex flex-col gap-4">
+            <PageHeader 
+                eyebrow="Control de almacén"
+                title="Inventario"
+                subtitle="Consulta existencias, costos y productos que necesitan reposición"
+                action={<Button variant="primary">+ Nuevo ingrediente</Button>}
+            />
+
             <div className="flex items-center gap-3" >
                 <input
                     value={searchField}

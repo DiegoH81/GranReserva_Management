@@ -1,11 +1,14 @@
 import { useState } from "react";
+
+import { PageHeader } from "../../components/layout/PageHeader";
+import { Button } from "../../components/Button";
 import { ProductsTable } from "./ProductTable";
 import { Panel } from "../../components/Panel";
 import { PresetList } from "./PresetList";
+import { getPresetCost } from "./presetCost";
 
 import type { Product, InventoryItem, ProductItem } from "../../../shared/schemas/Inventory";
 import type { Preset } from "../../../shared/schemas/Preset"
-import { getPresetCost } from "./presetCost";
 
 const SAMPLE_PRODUCTS: Product[] = [
     { id: 1, name: "Lechón al horno", kind: "dish", course: "main", price: 25, active: true },
@@ -97,57 +100,66 @@ export function PresetsPage()
     }
 
     return (
-        <div className="grid grid-cols-2 gap-4">
-            <Panel>
-                <div className = "flex flex-col gap-3">
-                    <input
-                        value={searchField}
-                        placeholder="Introduzca el nombre del preset a buscar"
-                        onChange={(e)=>setSearch(e.target.value)}
-                        className = "w-full rounded-lg border border-line bg-paper px-4 py-2.5 text-sm"
-                    />
-                    <PresetList presets={filteredPresets} selectedId={selectedPreset.id} onSelect={setSelectedId}/>
-                </div>
-            </Panel>
-
-            <Panel>
-                <div className = "grid grid-cols-2 gap-4">
-                    <label className = "flex flex-col gap-1.5 text-sm font-semibold">
-                        Nombre del preset
+        <div className="flex flex-col gap-4">
+            <PageHeader 
+                eyebrow="Configuración comercial"
+                title="Paquetes y presets"
+                subtitle="Administra las propuestas que reutilizas al cotizar eventos."
+                action={<Button variant="primary">+ Nuevo Preset</Button>}
+            />
+        
+            <div className="grid grid-cols-2 gap-4">
+                <Panel>
+                    <div className = "flex flex-col gap-3">
                         <input
-                            value={selectedPreset.name}
-                            placeholder="Introduzca el nombre del preset"
-                            onChange={(e)=>updatePreset({name: e.target.value})}
-                            className = "rounded-lg border border-line bg-paper px-4 py-2.5 text-sm font-normal"
+                            value={searchField}
+                            placeholder="Introduzca el nombre del preset a buscar"
+                            onChange={(e)=>setSearch(e.target.value)}
+                            className = "w-full rounded-lg border border-line bg-paper px-4 py-2.5 text-sm"
                         />
-                    </label>
+                        <PresetList presets={filteredPresets} selectedId={selectedPreset.id} onSelect={setSelectedId}/>
+                    </div>
+                </Panel>
 
-                    <label className = "flex flex-col gap-1.5 text-sm font-semibold">
-                        Precio por persona
-                       <input
-                            value={selectedPreset.pricePerPerson}
-                            placeholder="Introduzca el precio del preset"
-                            onChange={(e)=>updatePreset({pricePerPerson: Number(e.target.value)})}
-                            className = "rounded-lg border border-line bg-paper px-4 py-2.5 text-sm font-normal"
-                        />
-                    </label>
-                </div>
+                <Panel>
+                    <div className = "grid grid-cols-2 gap-4">
+                        <label className = "flex flex-col gap-1.5 text-sm font-semibold">
+                            Nombre del preset
+                            <input
+                                value={selectedPreset.name}
+                                placeholder="Introduzca el nombre del preset"
+                                onChange={(e)=>updatePreset({name: e.target.value})}
+                                className = "rounded-lg border border-line bg-paper px-4 py-2.5 text-sm font-normal"
+                            />
+                        </label>
 
-                <div className="flex flex-col gap-3">
-                    <ProductsTable products={selectedProducts}/>
-                    <div className="grid grid-cols-3">
-                        <div>
-                            Costo por persona - {singleCost.toFixed(2)}
-                        </div>
-                        <div>
-                            Precio de venta - {selectedPreset.pricePerPerson}
-                        </div>
-                        <div>
-                            Margen de ganancia - {marginPercent.toFixed(0)} %
+                        <label className = "flex flex-col gap-1.5 text-sm font-semibold">
+                            Precio por persona
+                        <input
+                                value={selectedPreset.pricePerPerson}
+                                placeholder="Introduzca el precio del preset"
+                                onChange={(e)=>updatePreset({pricePerPerson: Number(e.target.value)})}
+                                className = "rounded-lg border border-line bg-paper px-4 py-2.5 text-sm font-normal"
+                            />
+                        </label>
+                    </div>
+
+                    <div className="flex flex-col gap-3">
+                        <ProductsTable products={selectedProducts}/>
+                        <div className="grid grid-cols-3">
+                            <div>
+                                Costo por persona - {singleCost.toFixed(2)}
+                            </div>
+                            <div>
+                                Precio de venta - {selectedPreset.pricePerPerson}
+                            </div>
+                            <div>
+                                Margen de ganancia - {marginPercent.toFixed(0)} %
+                            </div>
                         </div>
                     </div>
-                </div>
-            </Panel>
+                </Panel>
+            </div>
         </div>
     )
 }

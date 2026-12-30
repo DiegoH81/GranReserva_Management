@@ -4,6 +4,7 @@ import { es } from "date-fns/locale";
 
 import { Panel } from "../../components/Panel";
 import { Button } from "../../components/Button";
+import { PageHeader } from "../../components/layout/PageHeader";
 import { QuotesTable } from "./QuotesTable";
 
 import type { RowProps } from "./QuotesTable"
@@ -64,6 +65,13 @@ export function QuotesPage()
     
     return (
         <div className = "flex flex-col gap-4">
+            <PageHeader 
+                eyebrow="GESTIÓN DE EVENTOS"
+                title="Proformas"
+                subtitle="Organiza tus próximos eventos aqui y manten las cuentas bajo control"
+                action={<Button variant="primary">+ Nueva Proforma</Button>}
+            />
+
             <div className = "flex items-center gap-3">
                 <input
                     value = {searchField}

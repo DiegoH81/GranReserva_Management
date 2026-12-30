@@ -2,6 +2,8 @@ import { useState } from "react";
 import { addMonths, format } from "date-fns";
 import { es } from "date-fns/locale";
 
+import { PageHeader } from "../../components/layout/PageHeader";
+import { Panel } from "../../components/Panel";
 import { Button } from "../../components/Button";
 import { CalendarGrid } from "./CalendarGrid";
 
@@ -35,16 +37,25 @@ export function CalendarPage()
     }
 
     return (
-        <div>
-            <div className="flex items-center gap-2">
-                <Button onClick={() => changeMonth(-1)}> - </Button>
-                <span className="w-40 text-center font-serif text-xl capitalize">
-                    { format(currentMonth, "MMMM yyyy", { locale: es }) }
-                </span>
-                <Button onClick={() => changeMonth(1)}> + </Button>
-            </div>
+        <div className="flex flex-col gap-3">
+            <PageHeader 
+                eyebrow="PLANIFICACIÓN"
+                title="Calendario de eventos"
+                subtitle="Visualiza la ocupación de los ambientes y anticipa los días con mayor actividad"
+                action={<Button variant="primary">+ Nueva Proforma</Button>}
+            />
 
-            <CalendarGrid month = {currentMonth} rows = {SAMPLE_ROWS} />
+            <Panel className="flex flex-col gap-3">
+                <div className="flex items-center gap-2">
+                    <Button onClick={() => changeMonth(-1)}> - </Button>
+                    <span className="w-40 text-center font-serif text-xl capitalize">
+                        { format(currentMonth, "MMMM yyyy", { locale: es }) }
+                    </span>
+                    <Button onClick={() => changeMonth(1)}> + </Button>
+                </div>
+
+                <CalendarGrid month = {currentMonth} rows = {SAMPLE_ROWS} />
+            </Panel>
         </div>
     )
 }
