@@ -87,8 +87,8 @@ export function MenuPage()
     }
 
     return (
-        <Panel>
-            <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-2 gap-4">
+            <Panel>
                 <div className = "flex flex-col gap-3">
                     <input
                         value={searchField}
@@ -98,7 +98,9 @@ export function MenuPage()
                     />
                     <ProductList products = {filteredProducts} selectedId = {selectedId} onSelect = {setSelectedId}/>
                 </div>
+            </Panel>
 
+            <Panel>
                 <div>
                     <div className = "grid grid-cols-2 gap-4">
                         <label className = "flex flex-col gap-1.5 text-sm font-semibold">
@@ -124,6 +126,7 @@ export function MenuPage()
                             </select>
                         </label>
                     </div>
+                    
                     <RecipeTable recipe = {selectedProductItems} inventory = {SAMPLE_INVENTORY} />
 
                     <div className="grid grid-cols-3 gap-4">
@@ -139,7 +142,7 @@ export function MenuPage()
                     </div>
 
                 </div>
-            </div>
-        </Panel>
+            </Panel>
+        </div>
     )
 }

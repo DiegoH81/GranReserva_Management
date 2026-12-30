@@ -1,7 +1,7 @@
 import type React from "react";
 
 type PanelProps = {
-    children: React.ReactNode;
+    children?: React.ReactNode;
     className?: string;
 };
 
