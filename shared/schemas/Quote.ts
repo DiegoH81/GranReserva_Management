@@ -1,6 +1,6 @@
 export type Status = "draft" | "confirmed" | "completed" | "cancelled" ;
 
-export type Course = "cocktail" | "appetizer" | "starter" | "main" | "dessert";
+export type Course = "cocktail" | "beverage" | "appetizer" | "starter" | "main" | "dessert";
 
 export type QuoteItem = {
     id: number;

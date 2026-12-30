@@ -1,30 +1,27 @@
-import { useState } from "react";
-import { LayoutEditor } from "./features/layout-editor/LayoutEditor";
-import { VENUES } from "../shared/data/venues";
+import { Navigate, Route, Routes } from "react-router";
+import { AppLayout } from "./components/layout/AppLayout";
+import { LayoutPage } from "./features/layout-editor/LayoutPage";
+import { QuotesPage } from "./features/quotes/QuotesPage";
+import { CalendarPage } from "./features/calendar/CalendarPage";
+import { PresetsPage } from "./features/presets/PresetsPage";
+import { MenuPage } from "./features/menu/MenuPage";
+import { InventoryPage } from "./features/inventory/InventoryPage";
 
 export default function App()
 {
-    const [venueId, setVenueId] = useState<number>(VENUES[0].id);
-
-    let venue = VENUES[0];
-    for (const v of VENUES)
-    {
-        if (v.id === venueId)
-            venue = v;
-    }
-
     return (
-        <div>
-            <select
-                value = {venueId}
-                onChange = {(e) => setVenueId(Number(e.target.value))}
-            >
-                {VENUES.map((v) =>
-                    <option key = {v.id} value = {v.id}>{v.name}</option>
-                )}
-            </select>
+        <Routes>
+            <Route element = { <AppLayout/>}>
+                <Route index element = {<Navigate to = "/quotes" replace />} />
+                <Route path = "/layouts" element = {<LayoutPage />} />
+                <Route path = "/quotes" element = {<QuotesPage />} />
+                <Route path = "/calendar" element = {<CalendarPage />} />
+                <Route path = "/presets" element = {<PresetsPage />} />
+                <Route path = "/menu" element = {<MenuPage />} />
+                <Route path = "/inventory" element = {<InventoryPage />} />
 
-            <LayoutEditor key = {venue.id} venue = {venue} />
-        </div>
+                <Route path = "*" element = {<p>Próximamente</p>} />
+            </Route>
+        </Routes>
     );
 }
