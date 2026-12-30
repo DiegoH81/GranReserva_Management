@@ -11,7 +11,7 @@ export const CATEGORY_LABEL: Record<ItemCategory, string> = {
     beverage: "Bebida",
 };
 
-const UNIT_LABEL: Record<ItemUnit, string> = {
+export const UNIT_LABEL: Record<ItemUnit, string> = {
     kg: "kg",
     l: "l",
     bottle: "botella",

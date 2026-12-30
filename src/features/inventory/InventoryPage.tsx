@@ -2,6 +2,8 @@ import { useState } from "react";
 
 import { PageHeader } from "../../components/layout/PageHeader";
 import { Button } from "../../components/Button";
+import { Modal } from "../../components/Modal";
+import { InventoryForm } from "./InventoryForm";
 import { Panel } from "../../components/Panel";
 import { InventoryTable } from "./InventoryTable";
 
@@ -28,13 +30,29 @@ const SAMPLE_INVENTORY: InventoryItem[] = [
     { id: 8, name: "Gaseosa 3 L", category: "beverage", unit: "unit", unitCost: 9.5, minStock: 10, currentStock: 30, active: true },
 ];
 
+
 export function InventoryPage()
 {
+    const [items, setItems] = useState<InventoryItem[]>(SAMPLE_INVENTORY);
+    const [showForm, setShowForm] = useState<boolean>(false);
     const [searchField, setSearch] = useState<string>("");
     const [filterField, setFilter] = useState<Filter>("all");
+
+    function addIngredient(data: Omit<InventoryItem, "id">)
+    {
+        let maxId = 0;
+        for (const item of items)
+        {
+            if (item.id > maxId)
+                maxId = item.id;
+        }
+
+        setItems([...items, { ...data, id: maxId + 1 }]);
+        setShowForm(false);
+    }
     
     const filteredRows: InventoryItem[] = [];
-    for (const row of SAMPLE_INVENTORY)
+    for (const row of items)
     {
         if (filterField !== "all" && row.category !== filterField)
             continue;
@@ -50,7 +68,7 @@ export function InventoryPage()
                 eyebrow="Control de almacén"
                 title="Inventario"
                 subtitle="Consulta existencias, costos y productos que necesitan reposición"
-                action={<Button variant="primary">+ Nuevo ingrediente</Button>}
+                action={<Button variant = "primary" onClick = {() => setShowForm(true)}>+ Nuevo ingrediente</Button>}
             />
 
             <div className="flex items-center gap-3" >
@@ -79,7 +97,12 @@ export function InventoryPage()
             <Panel>
                 <InventoryTable items={filteredRows}/>
             </Panel>
-
+            
+            {showForm && (
+                <Modal title = "Nuevo ingrediente" onClose = {() => setShowForm(false)}>
+                    <InventoryForm onSave = {addIngredient} onCancel = {() => setShowForm(false)} />
+                </Modal>
+            )}
         </div>
     )
 }
