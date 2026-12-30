@@ -2,6 +2,7 @@ import type React from "react";
 
 type ButtonProps = {
     variant?: "primary" | "default";
+    type?: "button" | "submit";
     children: React.ReactNode;
     onClick?: () => void;
 };
