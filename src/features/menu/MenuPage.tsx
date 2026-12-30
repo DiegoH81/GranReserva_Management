@@ -1,0 +1,145 @@
+import { useState } from "react";
+
+import { Panel } from "../../components/Panel";
+import { RecipeTable } from "./RecipeTable";
+import { ProductList } from "./ProductList";
+import { COURSE_LABEL } from "./labels"
+
+import { getRecipeCost } from "./recipeCost";
+
+import type { Product, InventoryItem, ProductItem } from "../../../shared/schemas/Inventory";
+import type { Course } from "../../../shared/schemas/Quote";
+
+export const SAMPLE_INVENTORY: InventoryItem[] = [
+    { id: 1, name: "Pierna de cerdo", category: "food", unit: "kg", unitCost: 22, minStock: 20, currentStock: 38, active: true },
+    { id: 2, name: "Papa amarilla", category: "food", unit: "kg", unitCost: 3.6, minStock: 25, currentStock: 45, active: true },
+    { id: 3, name: "Cebolla roja", category: "food", unit: "kg", unitCost: 3.2, minStock: 10, currentStock: 6, active: true },
+    { id: 4, name: "Queso fresco", category: "food", unit: "kg", unitCost: 16, minStock: 5, currentStock: 12, active: true },
+    { id: 5, name: "Pisco quebranta", category: "liquor", unit: "bottle", unitCost: 35, minStock: 12, currentStock: 24, active: true },
+    { id: 6, name: "Espumante", category: "liquor", unit: "bottle", unitCost: 28, minStock: 12, currentStock: 8, active: true },
+    { id: 7, name: "Cerveza (caja 12)", category: "beverage", unit: "unit", unitCost: 60, minStock: 6, currentStock: 15, active: true },
+    { id: 8, name: "Gaseosa 3 L", category: "beverage", unit: "unit", unitCost: 9.5, minStock: 10, currentStock: 30, active: true },
+];
+
+export const SAMPLE_PRODUCTS: Product[] = [
+    { id: 1, name: "Lechón al horno", kind: "dish", course: "main", price: 25, active: true },
+    { id: 2, name: "Pisco sour", kind: "drink", course: "cocktail", price: 8, active: true },
+    { id: 3, name: "Lechón a la parrilla", kind: "dish", course: "main", price: 27, active: true },
+    { id: 4, name: "Ocopa arequipeña", kind: "dish", course: "starter", price: 12, active: true },
+    { id: 5, name: "Rocoto relleno", kind: "dish", course: "starter", price: 14, active: true },
+];
+
+export const SAMPLE_RECIPES: ProductItem[] = [
+    { productId: 1, itemId: 1, quantity: 0.40 },
+    { productId: 1, itemId: 2, quantity: 0.25 },
+    { productId: 1, itemId: 3, quantity: 0.10 },
+
+    { productId: 2, itemId: 5, quantity: 0.12 },
+
+    { productId: 3, itemId: 1, quantity: 0.45 },
+    { productId: 3, itemId: 2, quantity: 0.20 },
+
+    { productId: 4, itemId: 2, quantity: 0.30 },
+    { productId: 4, itemId: 4, quantity: 0.08 },
+];
+
+export function MenuPage()
+{
+    const [products, setProducts] = useState<Product[]>(SAMPLE_PRODUCTS);
+    const [selectedId, setSelectedId] = useState<number>(1);
+
+    const [searchField, setSearch] = useState<string>("");
+
+    const selected = products.find((p) => p.id === selectedId);
+    if (!selected)
+        return null;
+
+    // Money
+    const selectedProductItems = SAMPLE_RECIPES.filter((item) => (item.productId === selectedId));
+    const portionCost = getRecipeCost(selectedProductItems, SAMPLE_INVENTORY);
+
+    const margin = selected.price - portionCost;
+    const marginPercent = selected.price > 0 ? (margin / selected.price) * 100 : 0;
+
+    
+    function updateDish(changes: Partial<Product>)
+    {
+        const updated: Product[] = [];
+
+        for (const p of products)
+        {
+            if (p.id === selectedId)
+                updated.push({ ...p, ...changes });
+            else
+                updated.push(p);
+        }
+        setProducts(updated);
+    }
+
+    const filteredProducts: Product[] = [];
+
+    for (const row of products)
+    {
+        if (!row.name.toLowerCase().includes(searchField.toLowerCase()))
+            continue;
+
+        filteredProducts.push(row);
+    }
+
+    return (
+        <Panel>
+            <div className="grid grid-cols-2 gap-4">
+                <div className = "flex flex-col gap-3">
+                    <input
+                        value={searchField}
+                        placeholder="Introduzca el nombre del plato a buscar"
+                        onChange={(e)=>setSearch(e.target.value)}
+                        className = "w-full roundomed-lg border border-line bg-paper px-4 py-2.5 text-sm"
+                    />
+                    <ProductList products = {filteredProducts} selectedId = {selectedId} onSelect = {setSelectedId}/>
+                </div>
+
+                <div>
+                    <div className = "grid grid-cols-2 gap-4">
+                        <label className = "flex flex-col gap-1.5 text-sm font-semibold">
+                            Nombre del plato
+                            <input
+                                value={selected.name}
+                                placeholder="Introduzca el nombre del plato"
+                                onChange={(e)=>updateDish({name: e.target.value})}
+                                className = "rounded-lg border border-line bg-paper px-4 py-2.5 text-sm font-normal"
+                            />
+                        </label>
+
+                        <label className = "flex flex-col gap-1.5 text-sm font-semibold">
+                            Tiempo
+                            <select
+                                value = {selected.course}
+                                onChange={(e)=>updateDish({course: e.target.value as Course})}
+                                className = "rounded-lg border border-line bg-paper px-4 py-2.5 text-sm font-normal"
+                            >
+                                {Object.entries(COURSE_LABEL).map(([value, label]) => (
+                                    <option key = {value} value = {value}>{label}</option>
+                                ))}
+                            </select>
+                        </label>
+                    </div>
+                    <RecipeTable recipe = {selectedProductItems} inventory = {SAMPLE_INVENTORY} />
+
+                    <div className="grid grid-cols-3 gap-4">
+                        <div>
+                            Costo por porcion - {portionCost.toFixed(2)}
+                        </div>
+                        <div>
+                            Precio de venta - {selected.price}
+                        </div>
+                        <div>
+                            Margen de ganancia - {marginPercent.toFixed(0)} %
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </Panel>
+    )
+}
