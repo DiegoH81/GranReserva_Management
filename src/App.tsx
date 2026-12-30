@@ -3,6 +3,7 @@ import { AppLayout } from "./components/layout/AppLayout";
 import { LayoutPage } from "./features/layout-editor/LayoutPage";
 import { QuotesPage } from "./features/quotes/QuotesPage";
 import { CalendarPage } from "./features/calendar/CalendarPage";
+import { InventoryPage } from "./features/inventory/InventoryPage";
 
 export default function App()
 {
@@ -13,6 +14,8 @@ export default function App()
                 <Route path = "/layouts" element = {<LayoutPage />} />
                 <Route path = "/quotes" element = {<QuotesPage />} />
                 <Route path = "/calendar" element = {<CalendarPage />} />
+                <Route path = "/inventory" element = {<InventoryPage />} />
+
                 <Route path = "*" element = {<p>Próximamente</p>} />
             </Route>
         </Routes>
