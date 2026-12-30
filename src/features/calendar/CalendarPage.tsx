@@ -1,5 +1,11 @@
-import type { RowProps } from "../quotes/QuotesTable"
+import { useState } from "react";
+import { addMonths, format } from "date-fns";
+import { es } from "date-fns/locale";
+
+import { Button } from "../../components/Button";
 import { CalendarGrid } from "./CalendarGrid";
+
+import type { RowProps } from "../quotes/QuotesTable"
 
 export const SAMPLE_ROWS: RowProps[] = [
     { id: 1, clientName: "Empresa Andes S.A.C.", eventType: "Aniversario", date: "2027-02-06", startTime: "13:00", endTime: "18:00", venueName: "2do piso · Salón grande", guestCount: 95, total: 6650, due: 0, status: "completed" },
@@ -21,9 +27,24 @@ export const SAMPLE_ROWS: RowProps[] = [
 
 export function CalendarPage()
 {
+    const [currentMonth, setMonth] = useState<Date>(new Date(2027, 1, 1));
+
+    function changeMonth(amount: number)
+    {
+        setMonth(addMonths(currentMonth, amount));
+    }
+
     return (
         <div>
-            <CalendarGrid month = {new Date(2027, 1, 1)} rows = {SAMPLE_ROWS} />
+            <div className="flex items-center gap-2">
+                <Button onClick={() => changeMonth(-1)}> - </Button>
+                <span className="w-40 text-center font-serif text-xl capitalize">
+                    { format(currentMonth, "MMMM yyyy", { locale: es }) }
+                </span>
+                <Button onClick={() => changeMonth(1)}> + </Button>
+            </div>
+
+            <CalendarGrid month = {currentMonth} rows = {SAMPLE_ROWS} />
         </div>
     )
 }
