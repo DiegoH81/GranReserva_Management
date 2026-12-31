@@ -5,10 +5,12 @@ import { Button } from "../../components/Button";
 import { Panel } from "../../components/Panel";
 import { RecipeTable } from "./RecipeTable";
 import { ProductList } from "./ProductList";
-import { COURSE_LABEL } from "./labels"
+import { COURSE_LABEL, COURSE_KIND } from "./labels"
 import { IngredientPicker } from "./IngredientPicker";
 import { getRecipeCost } from "./recipeCost";
 import { Modal } from "../../components/Modal";
+import { Input } from "../../components/form/Input";
+import { Field } from "../../components/form/Field";
 
 import type { Product, InventoryItem, ProductItem } from "../../../shared/schemas/Inventory";
 import type { Course } from "../../../shared/schemas/Quote";
@@ -41,7 +43,7 @@ export const SAMPLE_PRODUCTS: Product[] = [
     { id: 5, name: "Rocoto relleno", kind: "dish", course: "starter", price: 14, active: true },
 ];
 
-export let SAMPLE_RECIPES: ProductItem[] = [
+export const SAMPLE_RECIPES: ProductItem[] = [
     { productId: 1, itemId: 1, quantity: 0.40 },
     { productId: 1, itemId: 2, quantity: 0.25 },
     { productId: 1, itemId: 3, quantity: 0.10 },
@@ -210,7 +212,7 @@ export function MenuPage()
                             value={searchField}
                             placeholder="Introduzca el nombre del plato a buscar"
                             onChange={(e)=>setSearch(e.target.value)}
-                            className = "w-full roundomed-lg border border-line bg-paper px-4 py-2.5 text-sm"
+                            className = "w-full rounded-lg border border-line bg-paper px-4 py-2.5 text-sm"
                         />
                         <ProductList
                             products = {filteredProducts}
@@ -237,7 +239,10 @@ export function MenuPage()
                                 Tiempo
                                 <select
                                     value = {draft.course}
-                                    onChange={(e)=>updateDish({course: e.target.value as Course})}
+                                    onChange={(e)=>{
+                                        const course = e.target.value as Course;
+                                        updateDish({ course: course, kind: COURSE_KIND[course] });
+                                    }}
                                     className = "rounded-lg border border-line bg-paper px-4 py-2.5 text-sm font-normal"
                                 >
                                     {Object.entries(COURSE_LABEL).map(([value, label]) => (
@@ -266,9 +271,14 @@ export function MenuPage()
                             <div>
                                 Costo por porcion - {portionCost.toFixed(2)}
                             </div>
-                            <div>
-                                Precio de venta - {draft.price}
-                            </div>
+                            <Field label = "Precio de venta">
+                                <Input
+                                    type = "number"
+                                    step = "0.01"
+                                    value = {draft.price}
+                                    onChange = {(e) => updateDish({ price: Number(e.target.value) })}
+                                />
+                            </Field>
                             <div>
                                 Margen de ganancia - {marginPercent.toFixed(0)} %
                             </div>
