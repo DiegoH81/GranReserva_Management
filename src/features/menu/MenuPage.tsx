@@ -1,14 +1,28 @@
 import { useState } from "react";
 
+import { PageHeader } from "../../components/layout/PageHeader";
+import { Button } from "../../components/Button";
 import { Panel } from "../../components/Panel";
 import { RecipeTable } from "./RecipeTable";
 import { ProductList } from "./ProductList";
-import { COURSE_LABEL } from "./labels"
-
+import { COURSE_LABEL, COURSE_KIND } from "./labels"
+import { IngredientPicker } from "./IngredientPicker";
 import { getRecipeCost } from "./recipeCost";
+import { Modal } from "../../components/Modal";
+import { Input } from "../../components/form/Input";
+import { Field } from "../../components/form/Field";
 
 import type { Product, InventoryItem, ProductItem } from "../../../shared/schemas/Inventory";
 import type { Course } from "../../../shared/schemas/Quote";
+
+const EMPTY_PRODUCT: Product = {
+    id: 0,
+    name: "",
+    kind: "dish",
+    course: "main",
+    price: 0,
+    active: true,
+};
 
 export const SAMPLE_INVENTORY: InventoryItem[] = [
     { id: 1, name: "Pierna de cerdo", category: "food", unit: "kg", unitCost: 22, minStock: 20, currentStock: 38, active: true },
@@ -43,41 +57,133 @@ export const SAMPLE_RECIPES: ProductItem[] = [
     { productId: 4, itemId: 4, quantity: 0.08 },
 ];
 
+const initialId: number = 1;
+
 export function MenuPage()
 {
+    const [showPicker, setShowPicker] = useState<boolean>(false);
+
     const [products, setProducts] = useState<Product[]>(SAMPLE_PRODUCTS);
-    const [selectedId, setSelectedId] = useState<number>(1);
+    const [recipes, setRecipes] = useState<ProductItem[]>(SAMPLE_RECIPES);
+    const [selectedId, setSelectedId] = useState<number | null>(initialId);
+
+    const [draft, setDraft] = useState<Product>(SAMPLE_PRODUCTS.find((p) => p.id === initialId) ?? EMPTY_PRODUCT);
+    const [draftRecipe, setDraftRecipe] = useState<ProductItem[]>(
+        recipes.filter((line) => line.productId === initialId)
+    );
 
     const [searchField, setSearch] = useState<string>("");
 
-    const selected = products.find((p) => p.id === selectedId);
-    if (!selected)
-        return null;
-
     // Money
-    const selectedProductItems = SAMPLE_RECIPES.filter((item) => (item.productId === selectedId));
-    const portionCost = getRecipeCost(selectedProductItems, SAMPLE_INVENTORY);
+    const portionCost = getRecipeCost(draftRecipe, SAMPLE_INVENTORY);
 
-    const margin = selected.price - portionCost;
-    const marginPercent = selected.price > 0 ? (margin / selected.price) * 100 : 0;
+    const margin = draft.price - portionCost;
+    const marginPercent = draft.price > 0 ? (margin / draft.price) * 100 : 0;
 
-    
+    // Change products
+    function handleSave(e: React.FormEvent)
+    {
+        e.preventDefault();
+        if (draft.name.trim() === "")
+            return;
+
+        let id = selectedId;
+        if (id === null)
+        {
+            id = 1;
+            for (const p of products)
+            {
+                if (p.id >= id)
+                    id = p.id + 1;
+            }
+            setProducts([...products, { ...draft, id: id }]);
+        }
+        else
+        {
+            const updated: Product[] = [];
+            for (const p of products)
+            {
+                if (p.id === id)
+                    updated.push(draft);
+                else
+                    updated.push(p);
+            }
+            setProducts(updated);
+        }
+
+        const otherRecipes = recipes.filter((line) => line.productId !== id);
+        const newLines: ProductItem[] = [];
+        for (const line of draftRecipe)
+            newLines.push({ ...line, productId: id });
+        setRecipes([...otherRecipes, ...newLines]);
+
+        setSelectedId(id);
+        setDraft({ ...draft, id: id });
+    }
+
+    // Change current draft
+    function changeDraft(id: number | null)
+    {
+        const selectedProduct = products.find((p) => p.id === id);
+        if (!selectedProduct)
+        {
+            setSelectedId(null);
+            setDraft(EMPTY_PRODUCT);
+            setDraftRecipe([]);
+
+            return;
+        }
+
+        setSelectedId(id);
+        setDraft(selectedProduct);
+        const selectedRecipe: ProductItem[] = recipes.filter((line) => line.productId === id);
+        setDraftRecipe(selectedRecipe);
+    }
+
+    // Update dish
     function updateDish(changes: Partial<Product>)
     {
-        const updated: Product[] = [];
+        setDraft({ ...draft, ...changes });
+    }
 
-        for (const p of products)
+    function eraseItemRecipe(itemId: number)
+    {
+        const updated: ProductItem[] = [];
+
+        for (const p of draftRecipe)
         {
-            if (p.id === selectedId)
-                updated.push({ ...p, ...changes });
-            else
+            if (p.itemId !== itemId)
                 updated.push(p);
         }
-        setProducts(updated);
+        setDraftRecipe(updated);
+    }
+
+    function changeQuantity(itemId: number, quantity: number)
+    {
+        const updated: ProductItem[] = [];
+        for (const line of draftRecipe)
+        {
+            if (line.itemId === itemId)
+                updated.push({ ...line, quantity: quantity });
+            else
+                updated.push(line);
+        }
+        setDraftRecipe(updated);
+    }
+
+    function addIngredients(itemIds: number[])
+    {
+        const newLines: ProductItem[] = [];
+        for (const itemId of itemIds)
+            newLines.push({ productId: selectedId ?? 0, itemId: itemId, quantity: 0 });
+
+        setDraftRecipe([...draftRecipe, ...newLines]);
+        setShowPicker(false);
     }
 
     const filteredProducts: Product[] = [];
 
+    // Filter side list
     for (const row of products)
     {
         if (!row.name.toLowerCase().includes(searchField.toLowerCase()))
@@ -87,62 +193,114 @@ export function MenuPage()
     }
 
     return (
-        <div className="grid grid-cols-2 gap-4">
-            <Panel>
-                <div className = "flex flex-col gap-3">
-                    <input
-                        value={searchField}
-                        placeholder="Introduzca el nombre del plato a buscar"
-                        onChange={(e)=>setSearch(e.target.value)}
-                        className = "w-full roundomed-lg border border-line bg-paper px-4 py-2.5 text-sm"
+        <div className="flex flex-col gap-4">
+            <PageHeader 
+                eyebrow="Catálogo del restaurante"
+                title="Carta y recetas"
+                subtitle="Controla tus platos, ingredientes y rentabilidad por porción"
+                action={<Button 
+                            variant="primary"
+                            onClick={() => changeDraft(null)}
+                        >
+                            + Nuevo plato</Button>}
+            />
+        
+            <div className="grid grid-cols-2 gap-4">
+                <Panel>
+                    <div className = "flex flex-col gap-3">
+                        <input
+                            value={searchField}
+                            placeholder="Introduzca el nombre del plato a buscar"
+                            onChange={(e)=>setSearch(e.target.value)}
+                            className = "w-full rounded-lg border border-line bg-paper px-4 py-2.5 text-sm"
+                        />
+                        <ProductList
+                            products = {filteredProducts}
+                            selectedId = {selectedId}
+                            onSelect = {changeDraft}
+                        />
+                    </div>
+                </Panel>
+
+                <Panel>
+                    <form onSubmit = {handleSave}>
+                        <div className = "grid grid-cols-2 gap-4">
+                            <label className = "flex flex-col gap-1.5 text-sm font-semibold">
+                                Nombre del plato
+                                <input
+                                    value={draft.name}
+                                    placeholder="Introduzca el nombre del plato"
+                                    onChange={(e)=>updateDish({name: e.target.value})}
+                                    className = "rounded-lg border border-line bg-paper px-4 py-2.5 text-sm font-normal"
+                                />
+                            </label>
+
+                            <label className = "flex flex-col gap-1.5 text-sm font-semibold">
+                                Tiempo
+                                <select
+                                    value = {draft.course}
+                                    onChange={(e)=>{
+                                        const course = e.target.value as Course;
+                                        updateDish({ course: course, kind: COURSE_KIND[course] });
+                                    }}
+                                    className = "rounded-lg border border-line bg-paper px-4 py-2.5 text-sm font-normal"
+                                >
+                                    {Object.entries(COURSE_LABEL).map(([value, label]) => (
+                                        <option key = {value} value = {value}>{label}</option>
+                                    ))}
+                                </select>
+                            </label>
+                        </div>
+                        
+
+                        <Button
+                            type = "button"
+                            onClick = {() => setShowPicker(true)}
+                        >
+                            + Agregar ingrediente
+                        </Button>
+
+                        <RecipeTable
+                            onRemove={eraseItemRecipe}
+                            recipe = {draftRecipe}
+                            inventory = {SAMPLE_INVENTORY}
+                            onChangeQuantity={changeQuantity}
+                        />
+
+                        <div className="grid grid-cols-3 gap-4">
+                            <div>
+                                Costo por porcion - {portionCost.toFixed(2)}
+                            </div>
+                            <Field label = "Precio de venta">
+                                <Input
+                                    type = "number"
+                                    step = "0.01"
+                                    value = {draft.price}
+                                    onChange = {(e) => updateDish({ price: Number(e.target.value) })}
+                                />
+                            </Field>
+                            <div>
+                                Margen de ganancia - {marginPercent.toFixed(0)} %
+                            </div>
+                        </div>
+
+                        <Button type = "submit" variant = "primary">
+                            {selectedId === null ? "Crear plato" : "Guardar cambios"}
+                        </Button>
+                    </form>
+                </Panel>
+            </div>
+
+            {showPicker && (
+                <Modal title = "Agregar ingredientes" onClose = {() => setShowPicker(false)}>
+                    <IngredientPicker
+                        inventory = {SAMPLE_INVENTORY}
+                        usedIds = {draftRecipe.map((line) => line.itemId)}
+                        onAdd = {addIngredients}
+                        onCancel = {() => setShowPicker(false)}
                     />
-                    <ProductList products = {filteredProducts} selectedId = {selectedId} onSelect = {setSelectedId}/>
-                </div>
-            </Panel>
-
-            <Panel>
-                <div>
-                    <div className = "grid grid-cols-2 gap-4">
-                        <label className = "flex flex-col gap-1.5 text-sm font-semibold">
-                            Nombre del plato
-                            <input
-                                value={selected.name}
-                                placeholder="Introduzca el nombre del plato"
-                                onChange={(e)=>updateDish({name: e.target.value})}
-                                className = "rounded-lg border border-line bg-paper px-4 py-2.5 text-sm font-normal"
-                            />
-                        </label>
-
-                        <label className = "flex flex-col gap-1.5 text-sm font-semibold">
-                            Tiempo
-                            <select
-                                value = {selected.course}
-                                onChange={(e)=>updateDish({course: e.target.value as Course})}
-                                className = "rounded-lg border border-line bg-paper px-4 py-2.5 text-sm font-normal"
-                            >
-                                {Object.entries(COURSE_LABEL).map(([value, label]) => (
-                                    <option key = {value} value = {value}>{label}</option>
-                                ))}
-                            </select>
-                        </label>
-                    </div>
-                    
-                    <RecipeTable recipe = {selectedProductItems} inventory = {SAMPLE_INVENTORY} />
-
-                    <div className="grid grid-cols-3 gap-4">
-                        <div>
-                            Costo por porcion - {portionCost.toFixed(2)}
-                        </div>
-                        <div>
-                            Precio de venta - {selected.price}
-                        </div>
-                        <div>
-                            Margen de ganancia - {marginPercent.toFixed(0)} %
-                        </div>
-                    </div>
-
-                </div>
-            </Panel>
+                </Modal>
+            )}
         </div>
     )
 }

@@ -1,19 +1,17 @@
 import { useState } from "react";
 
+import { PageHeader } from "../../components/layout/PageHeader";
+import { Button } from "../../components/Button";
+import { Modal } from "../../components/Modal";
+import { InventoryForm } from "./InventoryForm";
 import { Panel } from "../../components/Panel";
 import { InventoryTable } from "./InventoryTable";
+import { FILTERS } from "./label";
+import { MovementForm } from "./MovementForm";
 
-import type { InventoryItem, ItemCategory } from "../../../shared/schemas/Inventory"
+import type { InventoryItem, StockMovement, MovementType } from "../../../shared/schemas/Inventory"
+import type { Filter } from "./label";
 
-type Filter = ItemCategory  | "all";
-
-
-const FILTERS: { value: Filter; label: string }[] = [
-    { value: "all", label: "Todos" },
-    { value: "food", label: "Insumos" },
-    { value: "liquor", label: "Licores" },
-    { value: "beverage", label: "Bebidas" },
-];
 
 const SAMPLE_INVENTORY: InventoryItem[] = [
     { id: 1, name: "Pierna de cerdo", category: "food", unit: "kg", unitCost: 22, minStock: 20, currentStock: 38, active: true },
@@ -28,11 +26,94 @@ const SAMPLE_INVENTORY: InventoryItem[] = [
 
 export function InventoryPage()
 {
+    const [items, setItems] = useState<InventoryItem[]>(SAMPLE_INVENTORY);
+    const [showForm, setShowForm] = useState<boolean>(false);
     const [searchField, setSearch] = useState<string>("");
     const [filterField, setFilter] = useState<Filter>("all");
+    const [editing, setEditing] = useState<InventoryItem | null>(null);
+
+    const [movements, setMovements] = useState<StockMovement[]>([]);
+    const [movingItem, setMovingItem] = useState<InventoryItem | null>(null);
+
+    function registerMovement(type: MovementType, delta: number, notes: string)
+    {
+        if (movingItem === null)
+            return;
+
+        let maxId = 0;
+        for (const m of movements)
+        {
+            if (m.id > maxId)
+                maxId = m.id;
+        }
+
+        const now = new Date().toISOString();
+        setMovements([...movements, {
+            id: maxId + 1,
+            itemId: movingItem.id,
+            type: type,
+            quantity: delta,
+            date: now,
+            notes: notes,
+            createdAt: now,
+            createdBy: 1,
+        }]);
+
+        const updated: InventoryItem[] = [];
+        for (const item of items)
+        {
+            if (item.id === movingItem.id)
+                updated.push({ ...item, currentStock: item.currentStock + delta });
+            else
+                updated.push(item);
+        }
+
+        setItems(updated);
+        setMovingItem(null);
+    }
+
+    function openNew()
+    {
+        setEditing(null);
+        setShowForm(true);
+    }
+
+    function openEdit(item: InventoryItem)
+    {
+        setEditing(item);
+        setShowForm(true);
+    }
+
+    function saveIngredient(data: Omit<InventoryItem, "id">)
+    {
+        if (editing === null)
+        {
+            let maxId = 0;
+            for (const item of items)
+            {
+                if (item.id > maxId)
+                    maxId = item.id;
+            }
+            setItems([...items, { ...data, id: maxId + 1 }]);
+        }
+        else
+        {
+            const updated: InventoryItem[] = [];
+            for (const item of items)
+            {
+                if (item.id === editing.id)
+                    updated.push({ ...data, id: editing.id });
+                else
+                    updated.push(item);
+            }
+            setItems(updated);
+        }
+
+        setShowForm(false);
+    }
     
     const filteredRows: InventoryItem[] = [];
-    for (const row of SAMPLE_INVENTORY)
+    for (const row of items)
     {
         if (filterField !== "all" && row.category !== filterField)
             continue;
@@ -44,6 +125,13 @@ export function InventoryPage()
     
     return (
         <div className = "flex flex-col gap-4">
+            <PageHeader 
+                eyebrow="Control de almacén"
+                title="Inventario"
+                subtitle="Consulta existencias, costos y productos que necesitan reposición"
+                action={<Button variant = "primary" onClick = {openNew}>+ Nuevo ingrediente</Button>}
+            />
+
             <div className="flex items-center gap-3" >
                 <input
                     value={searchField}
@@ -68,9 +156,28 @@ export function InventoryPage()
             </div>
 
             <Panel>
-                <InventoryTable items={filteredRows}/>
+                <InventoryTable items = {filteredRows} onMove = {setMovingItem} onEdit = {openEdit} />
             </Panel>
+            
+            {showForm && (
+                <Modal title = {editing ? "Editar ingrediente" : "Nuevo ingrediente"} onClose = {() => setShowForm(false)}>
+                    <InventoryForm
+                        initial = {editing ?? undefined}
+                        onSave = {saveIngredient}
+                        onCancel = {() => setShowForm(false)}
+                    />
+                </Modal>
+            )}
 
+            {movingItem && (
+                <Modal title = "Registrar movimiento" onClose = {() => setMovingItem(null)}>
+                    <MovementForm
+                        item = {movingItem}
+                        onSave = {registerMovement}
+                        onCancel = {() => setMovingItem(null)}
+                    />
+                </Modal>
+            )}
         </div>
     )
 }

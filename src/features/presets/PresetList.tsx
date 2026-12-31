@@ -2,7 +2,7 @@ import type { Preset } from "../../../shared/schemas/Preset"
 
 type PresetListProps = {
     presets: Preset[];
-    selectedId: number;
+    selectedId: number | null;
     onSelect: (id: number) => void;
 }
 
@@ -17,6 +17,7 @@ export function PresetList(props: PresetListProps)
             {presets.map((preset) => (
                 <button
                     key = {preset.id}
+                    type="button"
                     onClick = {() => onSelect(preset.id)}
                     className = {preset.id === selectedId
                         ? "rounded-lg border border-wine/30 bg-wine-soft p-4 text-left"
