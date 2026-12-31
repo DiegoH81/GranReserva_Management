@@ -13,6 +13,15 @@ import { Modal } from "../../components/Modal";
 import type { Product, InventoryItem, ProductItem } from "../../../shared/schemas/Inventory";
 import type { Course } from "../../../shared/schemas/Quote";
 
+const EMPTY_PRODUCT: Product = {
+    id: 0,
+    name: "",
+    kind: "dish",
+    course: "main",
+    price: 0,
+    active: true,
+};
+
 export const SAMPLE_INVENTORY: InventoryItem[] = [
     { id: 1, name: "Pierna de cerdo", category: "food", unit: "kg", unitCost: 22, minStock: 20, currentStock: 38, active: true },
     { id: 2, name: "Papa amarilla", category: "food", unit: "kg", unitCost: 3.6, minStock: 25, currentStock: 45, active: true },
@@ -32,7 +41,7 @@ export const SAMPLE_PRODUCTS: Product[] = [
     { id: 5, name: "Rocoto relleno", kind: "dish", course: "starter", price: 14, active: true },
 ];
 
-export const SAMPLE_RECIPES: ProductItem[] = [
+export let SAMPLE_RECIPES: ProductItem[] = [
     { productId: 1, itemId: 1, quantity: 0.40 },
     { productId: 1, itemId: 2, quantity: 0.25 },
     { productId: 1, itemId: 3, quantity: 0.10 },
@@ -53,11 +62,12 @@ export function MenuPage()
     const [showPicker, setShowPicker] = useState<boolean>(false);
 
     const [products, setProducts] = useState<Product[]>(SAMPLE_PRODUCTS);
+    const [recipes, setRecipes] = useState<ProductItem[]>(SAMPLE_RECIPES);
     const [selectedId, setSelectedId] = useState<number | null>(initialId);
 
-    const [draft, setDraft] = useState<Product>(SAMPLE_PRODUCTS[initialId]);
+    const [draft, setDraft] = useState<Product>(SAMPLE_PRODUCTS.find((p) => p.id === initialId) ?? EMPTY_PRODUCT);
     const [draftRecipe, setDraftRecipe] = useState<ProductItem[]>(
-        SAMPLE_RECIPES.filter((line) => line.productId === initialId)
+        recipes.filter((line) => line.productId === initialId)
     );
 
     const [searchField, setSearch] = useState<string>("");
@@ -67,6 +77,66 @@ export function MenuPage()
 
     const margin = draft.price - portionCost;
     const marginPercent = draft.price > 0 ? (margin / draft.price) * 100 : 0;
+
+    // Change products
+    function handleSave(e: React.FormEvent)
+    {
+        e.preventDefault();
+        if (draft.name.trim() === "")
+            return;
+
+        let id = selectedId;
+        if (id === null)
+        {
+            id = 1;
+            for (const p of products)
+            {
+                if (p.id >= id)
+                    id = p.id + 1;
+            }
+            setProducts([...products, { ...draft, id: id }]);
+        }
+        else
+        {
+            const updated: Product[] = [];
+            for (const p of products)
+            {
+                if (p.id === id)
+                    updated.push(draft);
+                else
+                    updated.push(p);
+            }
+            setProducts(updated);
+        }
+
+        const otherRecipes = recipes.filter((line) => line.productId !== id);
+        const newLines: ProductItem[] = [];
+        for (const line of draftRecipe)
+            newLines.push({ ...line, productId: id });
+        setRecipes([...otherRecipes, ...newLines]);
+
+        setSelectedId(id);
+        setDraft({ ...draft, id: id });
+    }
+
+    // Change current draft
+    function changeDraft(id: number | null)
+    {
+        const selectedProduct = products.find((p) => p.id === id);
+        if (!selectedProduct)
+        {
+            setSelectedId(null);
+            setDraft(EMPTY_PRODUCT);
+            setDraftRecipe([]);
+
+            return;
+        }
+
+        setSelectedId(id);
+        setDraft(selectedProduct);
+        const selectedRecipe: ProductItem[] = recipes.filter((line) => line.productId === id);
+        setDraftRecipe(selectedRecipe);
+    }
 
     // Update dish
     function updateDish(changes: Partial<Product>)
@@ -126,7 +196,11 @@ export function MenuPage()
                 eyebrow="Catálogo del restaurante"
                 title="Carta y recetas"
                 subtitle="Controla tus platos, ingredientes y rentabilidad por porción"
-                action={<Button variant="primary">+ Nuevo plato</Button>}
+                action={<Button 
+                            variant="primary"
+                            onClick={() => changeDraft(null)}
+                        >
+                            + Nuevo plato</Button>}
             />
         
             <div className="grid grid-cols-2 gap-4">
@@ -141,13 +215,13 @@ export function MenuPage()
                         <ProductList
                             products = {filteredProducts}
                             selectedId = {selectedId}
-                            onSelect = {setSelectedId}
+                            onSelect = {changeDraft}
                         />
                     </div>
                 </Panel>
 
                 <Panel>
-                    <div>
+                    <form onSubmit = {handleSave}>
                         <div className = "grid grid-cols-2 gap-4">
                             <label className = "flex flex-col gap-1.5 text-sm font-semibold">
                                 Nombre del plato
@@ -200,7 +274,10 @@ export function MenuPage()
                             </div>
                         </div>
 
-                    </div>
+                        <Button type = "submit" variant = "primary">
+                            {selectedId === null ? "Crear plato" : "Guardar cambios"}
+                        </Button>
+                    </form>
                 </Panel>
             </div>
 
