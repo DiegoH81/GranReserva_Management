@@ -5,7 +5,7 @@ import { Input } from "../../../components/form/Input";
 import { Button } from "../../../components/Button";
 import { Modal } from "../../../components/Modal";
 import { ProductPicker } from "../../presets/ProductPicker";
-import { COURSE_LABEL } from "../../menu/labels";
+import { COURSE_LABEL } from "../../../utils/labels";
 
 import type { Product } from "../../../../shared/schemas/Inventory";
 import type { Course } from "../../../../shared/schemas/Quote";

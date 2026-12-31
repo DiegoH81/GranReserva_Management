@@ -5,7 +5,7 @@ import { Button } from "../../components/Button";
 import { Panel } from "../../components/Panel";
 import { RecipeTable } from "./RecipeTable";
 import { ProductList } from "./ProductList";
-import { COURSE_LABEL, COURSE_KIND } from "./labels"
+import { COURSE_LABEL, COURSE_KIND } from "../../utils/labels";
 import { IngredientPicker } from "./IngredientPicker";
 import { getRecipeCost } from "./recipeCost";
 import { Modal } from "../../components/Modal";

@@ -1,4 +1,4 @@
-import { COURSE_LABEL } from "../menu/labels";
+import { COURSE_LABEL } from "../../utils/labels";
 import { Button } from "../../components/Button";
 
 import type { Product } from "../../../shared/schemas/Inventory"

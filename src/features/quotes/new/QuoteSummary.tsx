@@ -1,5 +1,6 @@
 import { Panel } from "../../../components/Panel";
 import { Button } from "../../../components/Button";
+import { money } from "../../../utils/money";
 
 import type { Status } from "../../../../shared/schemas/Quote";
 
@@ -11,11 +12,6 @@ type QuoteSummaryProps = {
     total: number;
     onSave: (status: Status) => void;
 };
-
-function money(value: number): string
-{
-    return `S/ ${value.toLocaleString("es-PE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-}
 
 export function QuoteSummary(props: QuoteSummaryProps)
 {

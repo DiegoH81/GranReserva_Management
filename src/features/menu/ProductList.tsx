@@ -1,4 +1,4 @@
-import { COURSE_LABEL } from "./labels";
+import { COURSE_LABEL } from "../../utils/labels";
 
 import type { Product } from "../../../shared/schemas/Inventory"
 

@@ -1,6 +1,6 @@
 import { Panel } from "../../../components/Panel";
 import { Button } from "../../../components/Button";
-import { COURSE_LABEL } from "../../menu/labels";
+import { COURSE_LABEL } from "../../../utils/labels";
 
 import type { Preset } from "../../../../shared/schemas/Preset";
 import type { Product } from "../../../../shared/schemas/Inventory";

@@ -10,7 +10,7 @@ import { Field } from "../../components/form/Field";
 import { PresetList } from "./PresetList";
 import { getPresetCost } from "./presetCost";
 import { Modal } from "../../components/Modal";
-import { COURSE_LABEL } from "../menu/labels";
+import { COURSE_LABEL } from "../../utils/labels";
 
 import type { Product, InventoryItem, ProductItem } from "../../../shared/schemas/Inventory";
 import type { Preset } from "../../../shared/schemas/Preset"
@@ -211,7 +211,7 @@ export function PresetsPage()
 
                         <label className = "flex flex-col gap-1.5 text-sm font-semibold">
                             Precio por persona
-                        <input
+                        <Input
                             type = "number"
                             step = "0.01"
                             value = {draft.pricePerPerson}
