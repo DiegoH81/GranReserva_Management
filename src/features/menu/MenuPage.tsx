@@ -14,6 +14,7 @@ import { Field } from "../../components/form/Field";
 
 import type { Product, InventoryItem, ProductItem } from "../../../shared/schemas/Inventory";
 import type { Course } from "../../../shared/schemas/Quote";
+import { Select } from "../../components/form/Select";
 
 const EMPTY_PRODUCT: Product = {
     id: 0,
@@ -208,12 +209,10 @@ export function MenuPage()
             <div className="grid grid-cols-2 gap-4">
                 <Panel>
                     <div className = "flex flex-col gap-3">
-                        <input
+                        <Input
                             value={searchField}
                             placeholder="Introduzca el nombre del plato a buscar"
-                            onChange={(e)=>setSearch(e.target.value)}
-                            className = "w-full rounded-lg border border-line bg-paper px-4 py-2.5 text-sm"
-                        />
+                            onChange={(e)=>setSearch(e.target.value)}/>
                         <ProductList
                             products = {filteredProducts}
                             selectedId = {selectedId}
@@ -225,31 +224,28 @@ export function MenuPage()
                 <Panel>
                     <form onSubmit = {handleSave}>
                         <div className = "grid grid-cols-2 gap-4">
-                            <label className = "flex flex-col gap-1.5 text-sm font-semibold">
-                                Nombre del plato
-                                <input
+                            <Field label="Nombre del plato">
+                                <Input
                                     value={draft.name}
                                     placeholder="Introduzca el nombre del plato"
                                     onChange={(e)=>updateDish({name: e.target.value})}
                                     className = "rounded-lg border border-line bg-paper px-4 py-2.5 text-sm font-normal"
                                 />
-                            </label>
+                            </Field>
 
-                            <label className = "flex flex-col gap-1.5 text-sm font-semibold">
-                                Tiempo
-                                <select
+                            <Field label="Tiempo">
+                                <Select
                                     value = {draft.course}
                                     onChange={(e)=>{
                                         const course = e.target.value as Course;
                                         updateDish({ course: course, kind: COURSE_KIND[course] });
                                     }}
-                                    className = "rounded-lg border border-line bg-paper px-4 py-2.5 text-sm font-normal"
                                 >
                                     {Object.entries(COURSE_LABEL).map(([value, label]) => (
                                         <option key = {value} value = {value}>{label}</option>
                                     ))}
-                                </select>
-                            </label>
+                                </Select>
+                            </Field>
                         </div>
                         
 

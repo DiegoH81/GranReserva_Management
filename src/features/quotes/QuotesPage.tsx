@@ -4,12 +4,14 @@ import { es } from "date-fns/locale";
 
 import { Panel } from "../../components/Panel";
 import { Button } from "../../components/Button";
+import { Input } from "../../components/form/Input";
 import { PageHeader } from "../../components/layout/PageHeader";
 import { QuotesTable } from "./QuotesTable";
 import { useNavigate } from "react-router";
 
 import type { RowProps } from "./QuotesTable"
 import type { Status } from "../../../shared/schemas/Quote";
+import { Chip } from "../../components/Chip";
 
 const SAMPLE_ROWS: RowProps[] = [
     { id: 1, clientName: "Familia Quispe Mamani", eventType: "Cumpleaños", date: "2027-02-13", startTime: "19:00", endTime: "02:00", venueName: "1er piso · Salón grande", guestCount: 80, total: 5070, due: 3549, status: "confirmed" },
@@ -76,7 +78,7 @@ export function QuotesPage()
             />
 
             <div className = "flex items-center gap-3">
-                <input
+                <Input
                     value = {searchField}
                     onChange={(e)=>setSearch(e.target.value)}
                     placeholder="Buscar por cliente"
@@ -85,15 +87,13 @@ export function QuotesPage()
 
                 <div className = "flex gap-2">
                     {FILTERS.map((item) => (
-                        <button
-                            key = {item.value}
-                            onClick = {() => setFilter(item.value)}
-                            className = {item.value === filterField
-                                ? "rounded-full bg-wine-dark px-3 py-1.5 text-xs text-white"
-                                : "rounded-full border border-line bg-paper px-3 py-1.5 text-xs"}
-                        >
+                        <Chip
+                            key={item.value}
+                            active={item.value === filterField}
+                            onClick={() => setFilter(item.value)}
+                            >
                             {item.label}
-                        </button>
+                        </Chip>
                     ))}
                 </div>
             

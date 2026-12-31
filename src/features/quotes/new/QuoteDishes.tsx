@@ -7,7 +7,7 @@ import { Modal } from "../../../components/Modal";
 import { ProductPicker } from "../../presets/ProductPicker";
 import { COURSE_LABEL } from "../../menu/labels";
 
-import type { Product, ProductItem, InventoryItem } from "../../../../shared/schemas/Inventory";
+import type { Product } from "../../../../shared/schemas/Inventory";
 import type { Course } from "../../../../shared/schemas/Quote";
 import type { DraftDish } from "./QuoteDraft";
 

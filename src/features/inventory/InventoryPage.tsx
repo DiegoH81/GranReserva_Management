@@ -3,6 +3,8 @@ import { useState } from "react";
 import { PageHeader } from "../../components/layout/PageHeader";
 import { Button } from "../../components/Button";
 import { Modal } from "../../components/Modal";
+import { Chip } from "../../components/Chip";
+import { Input } from "../../components/form/Input";
 import { InventoryForm } from "./InventoryForm";
 import { Panel } from "../../components/Panel";
 import { InventoryTable } from "./InventoryTable";
@@ -11,7 +13,6 @@ import { MovementForm } from "./MovementForm";
 
 import type { InventoryItem, StockMovement, MovementType } from "../../../shared/schemas/Inventory"
 import type { Filter } from "./label";
-
 
 const SAMPLE_INVENTORY: InventoryItem[] = [
     { id: 1, name: "Pierna de cerdo", category: "food", unit: "kg", unitCost: 22, minStock: 20, currentStock: 38, active: true },
@@ -133,7 +134,7 @@ export function InventoryPage()
             />
 
             <div className="flex items-center gap-3" >
-                <input
+                <Input
                     value={searchField}
                     onChange={(e)=> setSearch(e.target.value)}
                     placeholder="Buscar item"
@@ -142,15 +143,13 @@ export function InventoryPage()
 
                 <div className = "flex gap-2">
                     {FILTERS.map((item) => (
-                        <button
+                        <Chip
                             key = {item.value}
-                            onClick = {() => setFilter(item.value)}
-                            className = {item.value === filterField
-                                ? "rounded-full bg-wine-dark px-3 py-1.5 text-xs text-white"
-                                : "rounded-full border border-line bg-paper px-3 py-1.5 text-xs"}
-                        >
+                            onClick={() => setFilter(item.value)}
+                            active={item.value === filterField}
+                         >
                             {item.label}
-                        </button>
+                        </Chip>
                     ))}
                 </div>
             </div>

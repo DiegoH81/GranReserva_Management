@@ -5,6 +5,8 @@ import { Button } from "../../components/Button";
 import { ProductsTable } from "./ProductTable";
 import { ProductPicker } from "./ProductPicker";
 import { Panel } from "../../components/Panel";
+import { Input } from "../../components/form/Input";
+import { Field } from "../../components/form/Field";
 import { PresetList } from "./PresetList";
 import { getPresetCost } from "./presetCost";
 import { Modal } from "../../components/Modal";
@@ -181,7 +183,7 @@ export function PresetsPage()
             <div className="grid grid-cols-2 gap-4">
                 <Panel>
                     <div className = "flex flex-col gap-3">
-                        <input
+                        <Input
                             value={searchField}
                             placeholder="Introduzca el nombre del preset a buscar"
                             onChange={(e)=>setSearch(e.target.value)}
@@ -198,15 +200,14 @@ export function PresetsPage()
                 <Panel>
                     <form onSubmit = {handleSave} className = "flex flex-col gap-4">
                     <div className = "grid grid-cols-2 gap-4">
-                        <label className = "flex flex-col gap-1.5 text-sm font-semibold">
-                            Nombre del preset
-                            <input
+                        <Field label="Nombre del preset">
+                            <Input
                                 value = {draft.name}
                                 placeholder = "Introduzca el nombre del preset"
                                 onChange = {(e) => updatePreset({ name: e.target.value })}
                                 className = "rounded-lg border border-line bg-paper px-4 py-2.5 text-sm font-normal"
                             />
-                        </label>
+                        </Field>
 
                         <label className = "flex flex-col gap-1.5 text-sm font-semibold">
                             Precio por persona
