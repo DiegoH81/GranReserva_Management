@@ -1,5 +1,5 @@
-import type { Course } from "../../../shared/schemas/Quote"
-import type { Product } from "../../../shared/schemas/Inventory";
+import type { Course } from "../../shared/schemas/Quote";
+import type { Product } from "../../shared/schemas/Inventory";
 
 export const COURSE_LABEL: Record<Course, string> = {
     cocktail: "Cóctel",

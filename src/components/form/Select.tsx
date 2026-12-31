@@ -7,7 +7,7 @@ export function Select(props: SelectProps)
     return (
         <select
             {...props}
-            className = "rounded-lg border border-line bg-paper px-4 py-2.5 text-sm font-normal"
+            className = "w-full rounded-lg border border-line bg-paper px-4 py-2.5 text-sm font-normal"
         />
     );
 }

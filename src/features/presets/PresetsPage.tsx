@@ -2,17 +2,11 @@ import { useState } from "react";
 
 import { PageHeader } from "../../components/layout/PageHeader";
 import { Button } from "../../components/Button";
-import { ProductsTable } from "./ProductTable";
-import { ProductPicker } from "./ProductPicker";
-import { Panel } from "../../components/Panel";
-import { PresetList } from "./PresetList";
-import { getPresetCost } from "./presetCost";
-import { Modal } from "../../components/Modal";
-import { COURSE_LABEL } from "../menu/labels";
+import { PresetSidebar } from "./PresetSidebar";
+import { PresetEditor } from "./PresetEditor";
 
 import type { Product, InventoryItem, ProductItem } from "../../../shared/schemas/Inventory";
 import type { Preset } from "../../../shared/schemas/Preset"
-import type { Course } from "../../../shared/schemas/Quote";
 
 const SAMPLE_PRODUCTS: Product[] = [
     { id: 1, name: "Lechón al horno", kind: "dish", course: "main", price: 25, active: true },
@@ -61,41 +55,17 @@ const EMPTY_PRESET: Preset = {
     active: true,
 };
 
-const COURSE_ORDER = Object.keys(COURSE_LABEL) as Course[];
-
 const initialId: number = 1;
-
 
 export function PresetsPage()
 {
-    const [showPicker, setShowPicker] = useState<boolean>(false);
-
     const [presets, setPresets] = useState<Preset[]>(SAMPLE_PRESETS);
     const [selectedId, setSelectedId] = useState<number | null>(initialId);
     const [draft, setDraft] = useState<Preset>(SAMPLE_PRESETS.find((p) => p.id === initialId) ?? EMPTY_PRESET);
 
-    const [searchField, setSearch] = useState<string>("");
-
-    const selectedProducts: Product[] = [];
-    for (const id of draft.productIds)
-    {
-        const product = SAMPLE_PRODUCTS.find((p) => p.id === id);
-        if (product)
-            selectedProducts.push(product);
-    }
-    selectedProducts.sort((a, b) =>
-        COURSE_ORDER.indexOf(a.course ?? "main") - COURSE_ORDER.indexOf(b.course ?? "main"));
-
-    // Money
-    const singleCost = getPresetCost(selectedProducts, SAMPLE_RECIPES, SAMPLE_INVENTORY);
-
-    const margin = draft.pricePerPerson - singleCost;
-    const marginPercent = draft.pricePerPerson > 0 ? (margin / draft.pricePerPerson) * 100 : 0;
-
     // Save draft
-    function handleSave(e: React.FormEvent)
+    function handleSave()
     {
-        e.preventDefault();
         if (draft.name.trim() === "")
             return;
 
@@ -155,18 +125,6 @@ export function PresetsPage()
     function addProducts(productIds: number[])
     {
         updatePreset({ productIds: [...draft.productIds, ...productIds] });
-        setShowPicker(false);
-    }
-
-    // Filter side list
-    const filteredPresets: Preset[] = [];
-
-    for (const row of presets)
-    {
-        if (!row.name.toLowerCase().includes(searchField.toLowerCase()))
-            continue;
-
-        filteredPresets.push(row);
     }
 
     return (
@@ -179,82 +137,24 @@ export function PresetsPage()
             />
         
             <div className="grid grid-cols-2 gap-4">
-                <Panel>
-                    <div className = "flex flex-col gap-3">
-                        <input
-                            value={searchField}
-                            placeholder="Introduzca el nombre del preset a buscar"
-                            onChange={(e)=>setSearch(e.target.value)}
-                            className = "w-full rounded-lg border border-line bg-paper px-4 py-2.5 text-sm"
-                        />
-                        <PresetList
-                            presets = {filteredPresets}
-                            selectedId = {selectedId}
-                            onSelect = {changeDraft}
-                        />
-                    </div>
-                </Panel>
+                <PresetSidebar
+                    presets={presets}
+                    selectedId={selectedId}
+                    onSelect={changeDraft}
+                />
 
-                <Panel>
-                    <form onSubmit = {handleSave} className = "flex flex-col gap-4">
-                    <div className = "grid grid-cols-2 gap-4">
-                        <label className = "flex flex-col gap-1.5 text-sm font-semibold">
-                            Nombre del preset
-                            <input
-                                value = {draft.name}
-                                placeholder = "Introduzca el nombre del preset"
-                                onChange = {(e) => updatePreset({ name: e.target.value })}
-                                className = "rounded-lg border border-line bg-paper px-4 py-2.5 text-sm font-normal"
-                            />
-                        </label>
-
-                        <label className = "flex flex-col gap-1.5 text-sm font-semibold">
-                            Precio por persona
-                        <input
-                            type = "number"
-                            step = "0.01"
-                            value = {draft.pricePerPerson}
-                            onChange = {(e) => updatePreset({ pricePerPerson: Number(e.target.value) })}
-                            className = "rounded-lg border border-line bg-paper px-4 py-2.5 text-sm font-normal"
-                        />
-                        </label>
-                    </div>
-
-                    <Button onClick = {() => setShowPicker(true)}>+ Agregar plato</Button>
-
-                    <div className="flex flex-col gap-3">
-                        <ProductsTable products={selectedProducts} onRemove={removeProduct}/>
-                        <div className="grid grid-cols-3">
-                            <div>
-                                Costo por persona - {singleCost.toFixed(2)}
-                            </div>
-                            <div>
-                                Precio de venta - {draft.pricePerPerson}
-                            </div>
-                            <div>
-                                Margen de ganancia - {marginPercent.toFixed(0)} %
-                            </div>
-                        </div>
-
-                        <Button type = "submit" variant = "primary">
-                            {selectedId === null ? "Crear preset" : "Guardar cambios"}
-                        </Button>
-                    </div>
-
-                    </form>
-                </Panel>
+                <PresetEditor
+                    draft = {draft}
+                    products = {SAMPLE_PRODUCTS}
+                    recipes = {SAMPLE_RECIPES}
+                    inventory = {SAMPLE_INVENTORY}
+                    isNew = {selectedId === null}
+                    onChange = {updatePreset}
+                    onAddProducts = {addProducts}
+                    onRemoveProduct = {removeProduct}
+                    onSave = {handleSave}
+                />
             </div>
-
-            {showPicker && (
-                <Modal title = "Agregar platos" onClose = {() => setShowPicker(false)}>
-                    <ProductPicker
-                        products = {SAMPLE_PRODUCTS}
-                        usedIds = {draft.productIds}
-                        onAdd = {addProducts}
-                        onCancel = {() => setShowPicker(false)}
-                    />
-                </Modal>
-            )}
         </div>
     )
 }

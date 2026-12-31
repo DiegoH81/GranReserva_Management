@@ -1,9 +1,10 @@
 import { Panel } from "../../../components/Panel";
 import { Button } from "../../../components/Button";
-import { COURSE_LABEL } from "../../menu/labels";
+import { COURSE_LABEL } from "../../../utils/labels";
 
 import type { Preset } from "../../../../shared/schemas/Preset";
 import type { Product } from "../../../../shared/schemas/Inventory";
+import { Input } from "../../../components/form/Input";
 
 type PresetSelectorProps = {
     presets: Preset[];
@@ -72,7 +73,7 @@ export function PresetSelector(props: PresetSelectorProps)
             <div className = "mt-4 flex items-center gap-3 border-t border-line pt-4 text-sm">
                 <label className = "flex items-center gap-2 font-semibold">
                     Precio por persona (S/)
-                    <input
+                    <Input
                         type = "number"
                         step = "0.01"
                         value = {pricePerPerson}
