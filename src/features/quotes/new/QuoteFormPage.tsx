@@ -5,8 +5,9 @@ import { EMPTY_QUOTE } from "./QuoteDraft";
 import { VENUES } from "../../../../shared/data/venues";
 import { EventDetailsForm } from "./EventDetailsForm";
 import { PresetSelector } from "./PresetSelector";
+import { QuoteDishes } from "./QuoteDishes";
 
-import type { QuoteDraft } from "./QuoteDraft";
+import type { QuoteDraft, DraftDish } from "./QuoteDraft";
 import type { Preset } from "../../../../shared/schemas/Preset";
 import type { Product, ProductItem, InventoryItem } from "../../../../shared/schemas/Inventory";
 
@@ -68,17 +69,45 @@ export function QuoteFormPage()
 
     function applyPreset(preset: Preset)
     {
-        updateQuote({
-            presetId: preset.id,
-            pricePerPerson: preset.pricePerPerson,
-            productIds: [...preset.productIds],
-        });
+        const dishes: DraftDish[] = [];
+        for (const id of preset.productIds)
+            dishes.push({ productId: id, quantity: null });
+
+        updateQuote({ presetId: preset.id, pricePerPerson: preset.pricePerPerson, dishes: dishes });
     }
 
     function clearPreset()
     {
-        updateQuote({ presetId: null, pricePerPerson: 0, productIds: [] });
+        updateQuote({ presetId: null, pricePerPerson: 0, dishes: [] });
     }
+
+    function addProducts(ids: number[])
+    {
+        const newDishes: DraftDish[] = [];
+        for (const id of ids)
+            newDishes.push({ productId: id, quantity: null });
+
+        updateQuote({ dishes: [...draft.dishes, ...newDishes] });
+    }
+
+    function removeProduct(productId: number)
+    {
+        updateQuote({ dishes: draft.dishes.filter((d) => d.productId !== productId) });
+    }
+
+    function changeDishQuantity(productId: number, quantity: number)
+    {
+        const updated: DraftDish[] = [];
+        for (const dish of draft.dishes)
+        {
+            if (dish.productId === productId)
+                updated.push({ ...dish, quantity: quantity });
+            else
+                updated.push(dish);
+        }
+        updateQuote({ dishes: updated });
+    }
+
 
 
     return (
@@ -99,6 +128,17 @@ export function QuoteFormPage()
                 onSelect = {applyPreset}
                 onClear = {clearPreset}
                 onChangePrice = {(price) => updateQuote({ pricePerPerson: price })}
+            />
+
+            <QuoteDishes
+                dishes = {draft.dishes}
+                products = {SAMPLE_PRODUCTS}
+                recipes = {SAMPLE_RECIPES}
+                inventory = {SAMPLE_INVENTORY}
+                guestCount = {draft.guestCount}
+                onAdd = {addProducts}
+                onRemove = {removeProduct}
+                onChangeQuantity = {changeDishQuantity}
             />
         </div>
     );

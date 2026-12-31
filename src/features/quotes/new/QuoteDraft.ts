@@ -1,11 +1,16 @@
 import type { Quote } from "../../../../shared/schemas/Quote";
 
+export type DraftDish = {
+    productId: number;
+    quantity: number | null;
+};
+
 export type QuoteDraft = Omit<Quote, "id" | "clientId" | "status" | "total" | "items"> & {
     clientName: string;
     clientPhone: string;
     presetId: number | null;
     pricePerPerson: number;
-    productIds: number[];
+    dishes: DraftDish[];
 };
 
 export const EMPTY_QUOTE: QuoteDraft = {
@@ -20,6 +25,6 @@ export const EMPTY_QUOTE: QuoteDraft = {
     notes: "",
     presetId: null,
     pricePerPerson: 0,
-    productIds: [],
+    dishes: [],
 };
 
