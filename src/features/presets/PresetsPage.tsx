@@ -71,7 +71,7 @@ export function PresetsPage()
     const [showPicker, setShowPicker] = useState<boolean>(false);
 
     const [presets, setPresets] = useState<Preset[]>(SAMPLE_PRESETS);
-    const [selectedId, setSelectedId] = useState<number | null>(1);
+    const [selectedId, setSelectedId] = useState<number | null>(initialId);
     const [draft, setDraft] = useState<Preset>(SAMPLE_PRESETS.find((p) => p.id === initialId) ?? EMPTY_PRESET);
 
     const [searchField, setSearch] = useState<string>("");
