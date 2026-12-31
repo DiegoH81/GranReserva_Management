@@ -1,4 +1,4 @@
-import { properties } from "zod";
+import type React from "react";
 
 type ModalProps = {
     title: string;

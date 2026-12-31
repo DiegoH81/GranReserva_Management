@@ -1,7 +1,7 @@
 import { CATEGORY_LABEL, UNIT_LABEL } from "./label";
 import { Button } from "../../components/Button";
 
-import type { InventoryItem, ItemCategory, ItemUnit } from "../../../shared/schemas/Inventory"
+import type { InventoryItem } from "../../../shared/schemas/Inventory"
 
 export type InventoryRowProps = {
     item: InventoryItem;

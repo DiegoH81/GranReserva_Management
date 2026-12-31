@@ -5,7 +5,6 @@ import { Input } from "../../../components/form/Input";
 import { Button } from "../../../components/Button";
 import { Modal } from "../../../components/Modal";
 import { ProductPicker } from "../../presets/ProductPicker";
-import { getRecipeCost } from "../../menu/recipeCost";
 import { COURSE_LABEL } from "../../menu/labels";
 
 import type { Product, ProductItem, InventoryItem } from "../../../../shared/schemas/Inventory";
@@ -17,8 +16,6 @@ const COURSE_ORDER = Object.keys(COURSE_LABEL) as Course[];
 type QuoteDishesProps = {
     dishes: DraftDish[]
     products: Product[];
-    recipes: ProductItem[];
-    inventory: InventoryItem[];
     guestCount: number;
     readOnly?: boolean;
     onAdd: (productIds: number[]) => void;
@@ -36,8 +33,6 @@ export function QuoteDishes(props: QuoteDishesProps)
 {
     const dishes = props.dishes;
     const products = props.products;
-    const recipes = props.recipes;
-    const inventory = props.inventory;
     const guestCount = props.guestCount;
     const readOnly = props.readOnly ?? false;
     const onAdd = props.onAdd;

@@ -5,12 +5,10 @@ import { Chip } from "../../components/Chip";
 import { Input } from "../../components/form/Input";
 import { Panel } from "../../components/Panel";
 import { Field } from "../../components/form/Field";
-import { Select } from "../../components/form/Select";
 import { Button } from "../../components/Button";
 import { FILTERS, UNIT_LABEL } from "../inventory/label";
 
 import type { InventoryItem } from "../../../shared/schemas/Inventory";
-import type { Filter } from "../inventory/label";
 
 type IngredientPickerProps = {
     inventory: InventoryItem[];
