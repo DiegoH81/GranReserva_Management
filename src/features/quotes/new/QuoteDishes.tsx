@@ -21,7 +21,6 @@ type QuoteDishesProps = {
     inventory: InventoryItem[];
     guestCount: number;
     readOnly?: boolean;
-    aLaCarte: boolean;
     onAdd: (productIds: number[]) => void;
     onRemove: (productId: number | null) => void;
     onChangeQuantity: (productId: number | null, quantity: number) => void;
@@ -41,7 +40,6 @@ export function QuoteDishes(props: QuoteDishesProps)
     const inventory = props.inventory;
     const guestCount = props.guestCount;
     const readOnly = props.readOnly ?? false;
-    const aLaCarte = props.aLaCarte;
     const onAdd = props.onAdd;
     const onRemove = props.onRemove;
     const onChangeQuantity = props.onChangeQuantity;
@@ -128,17 +126,6 @@ export function QuoteDishes(props: QuoteDishesProps)
                             </tr>
                         );
                     })}
-
-                    {aLaCarte && (
-                        <tr>
-                            <td>Fondo</td>
-                            <td>A la carta <span className = "text-xs text-muted">· se cobra el día</span></td>
-                            <td className = "text-right">—</td>
-                            <td className = "text-right">—</td>
-                            <td className = "text-right">—</td>
-                            {!readOnly && <td></td>}
-                        </tr>
-                    )}
                 </tbody>
             </table>
 

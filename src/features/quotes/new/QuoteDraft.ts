@@ -1,4 +1,3 @@
-import { FileTextSparkles } from "lucide-react";
 import type { Quote } from "../../../../shared/schemas/Quote";
 
 export type DraftDish = {

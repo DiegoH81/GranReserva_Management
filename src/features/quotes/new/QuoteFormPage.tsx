@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useNavigate } from "react-router";
 
 import { PageHeader } from "../../../components/layout/PageHeader";
 import { EMPTY_QUOTE } from "./QuoteDraft";
@@ -6,10 +7,12 @@ import { VENUES } from "../../../../shared/data/venues";
 import { EventDetailsForm } from "./EventDetailsForm";
 import { PresetSelector } from "./PresetSelector";
 import { QuoteDishes } from "./QuoteDishes";
+import { QuoteSummary } from "./QuoteSummary";
 
 import type { QuoteDraft, DraftDish } from "./QuoteDraft";
 import type { Preset } from "../../../../shared/schemas/Preset";
 import type { Product, ProductItem, InventoryItem } from "../../../../shared/schemas/Inventory";
+import type { Status } from "../../../../shared/schemas/Quote";
 
 const SAMPLE_PRODUCTS: Product[] = [
     { id: 1, name: "Lechón al horno", kind: "dish", course: "main", price: 25, active: true },
@@ -60,6 +63,8 @@ const SAMPLE_RECIPES: ProductItem[] = [
 
 export function QuoteFormPage()
 {
+    const navigate = useNavigate();
+
     const [draft, setDraft] = useState<QuoteDraft>(EMPTY_QUOTE);
 
     function updateQuote(changes: Partial<QuoteDraft>)
@@ -115,6 +120,16 @@ export function QuoteFormPage()
         updateQuote({ dishes: [...draft.dishes, { productId: null, quantity: 0 }] });
     }
 
+    function handleSave(status: Status)
+    {
+        console.log({ ...draft, status: status, total: total });
+        navigate("/quotes");
+    }
+
+    const subtotal = draft.guestCount * draft.pricePerPerson;
+    const extrasTotal = 0;
+    const total = subtotal + extrasTotal;
+
     return (
         <div className = "flex flex-col gap-4">
             <PageHeader
@@ -123,30 +138,43 @@ export function QuoteFormPage()
                 subtitle = "Define el evento, elige el paquete y revisa el margen antes de guardar."
             />
 
-            <EventDetailsForm draft = {draft} venues = {VENUES} onChange = {updateQuote} />
 
-            <PresetSelector
-                presets = {SAMPLE_PRESETS}
-                products = {SAMPLE_PRODUCTS}
-                selectedId = {draft.presetId}
-                pricePerPerson = {draft.pricePerPerson}
-                onSelect = {applyPreset}
-                onClear = {clearPreset}
-                onChangePrice = {(price) => updateQuote({ pricePerPerson: price })}
-            />
+            <div className = "grid grid-cols-[1fr_320px] items-start gap-5">
+                <div className = "flex flex-col gap-4">
+                    <EventDetailsForm draft = {draft} venues = {VENUES} onChange = {updateQuote} />
 
-            <QuoteDishes
-                dishes = {draft.dishes}
-                products = {SAMPLE_PRODUCTS}
-                recipes = {SAMPLE_RECIPES}
-                inventory = {SAMPLE_INVENTORY}
-                guestCount = {draft.guestCount}
-                onAdd = {addProducts}
-                onRemove = {removeProduct}
-                onChangeQuantity = {changeDishQuantity}
-                onToggleALaCarte = {() => updateQuote({ aLaCarte: !draft.aLaCarte })}
-                onAddALaCarte = {addALaCarte}
-            />
+                    <PresetSelector
+                        presets = {SAMPLE_PRESETS}
+                        products = {SAMPLE_PRODUCTS}
+                        selectedId = {draft.presetId}
+                        pricePerPerson = {draft.pricePerPerson}
+                        onSelect = {applyPreset}
+                        onClear = {clearPreset}
+                        onChangePrice = {(price) => updateQuote({ pricePerPerson: price })}
+                    />
+
+                    <QuoteDishes
+                        dishes = {draft.dishes}
+                        products = {SAMPLE_PRODUCTS}
+                        recipes = {SAMPLE_RECIPES}
+                        inventory = {SAMPLE_INVENTORY}
+                        guestCount = {draft.guestCount}
+                        onAdd = {addProducts}
+                        onRemove = {removeProduct}
+                        onChangeQuantity = {changeDishQuantity}
+                        onAddALaCarte = {addALaCarte}
+                    />
+                </div>
+
+                <QuoteSummary
+                    guestCount = {draft.guestCount}
+                    pricePerPerson = {draft.pricePerPerson}
+                    subtotal = {subtotal}
+                    extrasTotal = {extrasTotal}
+                    total = {total}
+                    onSave = {handleSave}
+                />
+            </div>
         </div>
     );
 }
