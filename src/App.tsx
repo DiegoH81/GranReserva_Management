@@ -6,6 +6,7 @@ import { CalendarPage } from "./features/calendar/CalendarPage";
 import { PresetsPage } from "./features/presets/PresetsPage";
 import { MenuPage } from "./features/menu/MenuPage";
 import { InventoryPage } from "./features/inventory/InventoryPage";
+import { QuoteFormPage } from "./features/quotes/new/QuoteFormPage";
 
 export default function App()
 {
@@ -19,6 +20,7 @@ export default function App()
                 <Route path = "/presets" element = {<PresetsPage />} />
                 <Route path = "/menu" element = {<MenuPage />} />
                 <Route path = "/inventory" element = {<InventoryPage />} />
+                <Route path = "/quotes/new" element = {<QuoteFormPage />} />
 
                 <Route path = "*" element = {<p>Próximamente</p>} />
             </Route>

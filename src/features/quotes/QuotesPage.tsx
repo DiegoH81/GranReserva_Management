@@ -6,6 +6,7 @@ import { Panel } from "../../components/Panel";
 import { Button } from "../../components/Button";
 import { PageHeader } from "../../components/layout/PageHeader";
 import { QuotesTable } from "./QuotesTable";
+import { useNavigate } from "react-router";
 
 import type { RowProps } from "./QuotesTable"
 import type { Status } from "../../../shared/schemas/Quote";
@@ -40,6 +41,8 @@ function monthRange(day: Date): DateRange
 
 export function QuotesPage()
 {
+    const navigate = useNavigate();
+
     const [searchField, setSearch] = useState<string>("");
     const [filterField, setFilter] = useState<Filter>("all");
     const [range, setRange] = useState<DateRange>(monthRange(new Date(2027, 1, 1)));
@@ -69,7 +72,7 @@ export function QuotesPage()
                 eyebrow="GESTIÓN DE EVENTOS"
                 title="Proformas"
                 subtitle="Organiza tus próximos eventos aqui y manten las cuentas bajo control"
-                action={<Button variant="primary">+ Nueva Proforma</Button>}
+                action={<Button onClick={() => navigate("/quotes/new")} variant="primary">+ Nueva Proforma</Button>}
             />
 
             <div className = "flex items-center gap-3">
