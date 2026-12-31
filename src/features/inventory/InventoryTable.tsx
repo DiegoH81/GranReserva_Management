@@ -1,26 +1,19 @@
+import { CATEGORY_LABEL, UNIT_LABEL } from "./label";
+import { Button } from "../../components/Button";
+
 import type { InventoryItem, ItemCategory, ItemUnit } from "../../../shared/schemas/Inventory"
 
 export type InventoryRowProps = {
     item: InventoryItem;
-};
-
-
-export const CATEGORY_LABEL: Record<ItemCategory, string> = {
-    food: "Insumo",
-    liquor: "Licor",
-    beverage: "Bebida",
-};
-
-const UNIT_LABEL: Record<ItemUnit, string> = {
-    kg: "kg",
-    l: "l",
-    bottle: "botella",
-    unit: "unidad",
+    onMove: () => void;
+    onEdit: () => void;
 };
 
 function InventoryRow(props: InventoryRowProps)
 {
     const item = props.item;
+    const onMove = props.onMove;
+    const onEdit = props.onEdit;
     const itemIsLow = item.currentStock < item.minStock;
 
     return (
@@ -32,17 +25,27 @@ function InventoryRow(props: InventoryRowProps)
             <td>{item.currentStock}</td>
             <td>{item.minStock}</td>
             <td>{itemIsLow ? "Stock Bajo" : "Stock Normal" }</td>
+            <td>
+                <div className = "flex gap-2">
+                    <Button onClick = {onMove}>Movimiento</Button>
+                    <Button onClick = {onEdit}>Editar</Button>
+                </div>
+            </td>
         </tr>
     )
 }
 
 type InventoryTableProps = {
     items: InventoryItem[];
+    onMove: (item: InventoryItem) => void;
+    onEdit: (item: InventoryItem) => void;
 };
 
 export function InventoryTable(props: InventoryTableProps)
 {
     const items = props.items;
+    const onMove = props.onMove;
+    const onEdit = props.onEdit;
     
     return (
         <div>
@@ -61,7 +64,12 @@ export function InventoryTable(props: InventoryTableProps)
 
                 <tbody>
                     {items.map((row) => (
-                        <InventoryRow key = {row.id} item = {row} />
+                        <InventoryRow
+                            key = {row.id}
+                            item = {row}
+                            onMove={() => onMove(row)}
+                            onEdit={() => onEdit(row)}
+                        />
                     ))}
                 </tbody>
             </table>

@@ -4,7 +4,7 @@ import type { Product } from "../../../shared/schemas/Inventory"
 
 type ProductListProps = {
     products: Product[];
-    selectedId: number;
+    selectedId: number | null;
     onSelect: (id: number) => void;
 }
 
