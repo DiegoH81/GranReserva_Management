@@ -7,8 +7,9 @@ import { InventoryForm } from "./InventoryForm";
 import { Panel } from "../../components/Panel";
 import { InventoryTable } from "./InventoryTable";
 import { FILTERS } from "./label";
+import { MovementForm } from "./MovementForm";
 
-import type { InventoryItem, ItemCategory } from "../../../shared/schemas/Inventory"
+import type { InventoryItem, StockMovement, MovementType } from "../../../shared/schemas/Inventory"
 import type { Filter } from "./label";
 
 
@@ -29,17 +30,85 @@ export function InventoryPage()
     const [showForm, setShowForm] = useState<boolean>(false);
     const [searchField, setSearch] = useState<string>("");
     const [filterField, setFilter] = useState<Filter>("all");
+    const [editing, setEditing] = useState<InventoryItem | null>(null);
 
-    function addIngredient(data: Omit<InventoryItem, "id">)
+    const [movements, setMovements] = useState<StockMovement[]>([]);
+    const [movingItem, setMovingItem] = useState<InventoryItem | null>(null);
+
+    function registerMovement(type: MovementType, delta: number, notes: string)
     {
+        if (movingItem === null)
+            return;
+
         let maxId = 0;
-        for (const item of items)
+        for (const m of movements)
         {
-            if (item.id > maxId)
-                maxId = item.id;
+            if (m.id > maxId)
+                maxId = m.id;
         }
 
-        setItems([...items, { ...data, id: maxId + 1 }]);
+        const now = new Date().toISOString();
+        setMovements([...movements, {
+            id: maxId + 1,
+            itemId: movingItem.id,
+            type: type,
+            quantity: delta,
+            date: now,
+            notes: notes,
+            createdAt: now,
+            createdBy: 1,
+        }]);
+
+        const updated: InventoryItem[] = [];
+        for (const item of items)
+        {
+            if (item.id === movingItem.id)
+                updated.push({ ...item, currentStock: item.currentStock + delta });
+            else
+                updated.push(item);
+        }
+
+        setItems(updated);
+        setMovingItem(null);
+    }
+
+    function openNew()
+    {
+        setEditing(null);
+        setShowForm(true);
+    }
+
+    function openEdit(item: InventoryItem)
+    {
+        setEditing(item);
+        setShowForm(true);
+    }
+
+    function saveIngredient(data: Omit<InventoryItem, "id">)
+    {
+        if (editing === null)
+        {
+            let maxId = 0;
+            for (const item of items)
+            {
+                if (item.id > maxId)
+                    maxId = item.id;
+            }
+            setItems([...items, { ...data, id: maxId + 1 }]);
+        }
+        else
+        {
+            const updated: InventoryItem[] = [];
+            for (const item of items)
+            {
+                if (item.id === editing.id)
+                    updated.push({ ...data, id: editing.id });
+                else
+                    updated.push(item);
+            }
+            setItems(updated);
+        }
+
         setShowForm(false);
     }
     
@@ -60,7 +129,7 @@ export function InventoryPage()
                 eyebrow="Control de almacén"
                 title="Inventario"
                 subtitle="Consulta existencias, costos y productos que necesitan reposición"
-                action={<Button variant = "primary" onClick = {() => setShowForm(true)}>+ Nuevo ingrediente</Button>}
+                action={<Button variant = "primary" onClick = {openNew}>+ Nuevo ingrediente</Button>}
             />
 
             <div className="flex items-center gap-3" >
@@ -87,12 +156,26 @@ export function InventoryPage()
             </div>
 
             <Panel>
-                <InventoryTable items={filteredRows}/>
+                <InventoryTable items = {filteredRows} onMove = {setMovingItem} onEdit = {openEdit} />
             </Panel>
             
             {showForm && (
-                <Modal title = "Nuevo ingrediente" onClose = {() => setShowForm(false)}>
-                    <InventoryForm onSave = {addIngredient} onCancel = {() => setShowForm(false)} />
+                <Modal title = {editing ? "Editar ingrediente" : "Nuevo ingrediente"} onClose = {() => setShowForm(false)}>
+                    <InventoryForm
+                        initial = {editing ?? undefined}
+                        onSave = {saveIngredient}
+                        onCancel = {() => setShowForm(false)}
+                    />
+                </Modal>
+            )}
+
+            {movingItem && (
+                <Modal title = "Registrar movimiento" onClose = {() => setMovingItem(null)}>
+                    <MovementForm
+                        item = {movingItem}
+                        onSave = {registerMovement}
+                        onCancel = {() => setMovingItem(null)}
+                    />
                 </Modal>
             )}
         </div>
