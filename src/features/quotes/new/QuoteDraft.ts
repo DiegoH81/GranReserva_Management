@@ -1,7 +1,8 @@
+import { FileTextSparkles } from "lucide-react";
 import type { Quote } from "../../../../shared/schemas/Quote";
 
 export type DraftDish = {
-    productId: number;
+    productId: number | null;
     quantity: number | null;
 };
 
@@ -11,6 +12,7 @@ export type QuoteDraft = Omit<Quote, "id" | "clientId" | "status" | "total" | "i
     presetId: number | null;
     pricePerPerson: number;
     dishes: DraftDish[];
+    aLaCarte: boolean;
 };
 
 export const EMPTY_QUOTE: QuoteDraft = {
@@ -26,5 +28,6 @@ export const EMPTY_QUOTE: QuoteDraft = {
     presetId: null,
     pricePerPerson: 0,
     dishes: [],
+    aLaCarte: false
 };
 

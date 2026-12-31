@@ -21,13 +21,15 @@ type QuoteDishesProps = {
     inventory: InventoryItem[];
     guestCount: number;
     readOnly?: boolean;
+    aLaCarte: boolean;
     onAdd: (productIds: number[]) => void;
-    onRemove: (productId: number) => void;
-    onChangeQuantity: (productId: number, quantity: number) => void;
+    onRemove: (productId: number | null) => void;
+    onChangeQuantity: (productId: number | null, quantity: number) => void;
+    onAddALaCarte: () => void;
 };
 
 type Row = {
-    product: Product;
+    product: Product | null;
     quantity: number;
 };
 
@@ -39,9 +41,11 @@ export function QuoteDishes(props: QuoteDishesProps)
     const inventory = props.inventory;
     const guestCount = props.guestCount;
     const readOnly = props.readOnly ?? false;
+    const aLaCarte = props.aLaCarte;
     const onAdd = props.onAdd;
     const onRemove = props.onRemove;
     const onChangeQuantity = props.onChangeQuantity;
+    const onAddALaCarte = props.onAddALaCarte;
 
     const [showPicker, setShowPicker] = useState<boolean>(false);
 
@@ -49,13 +53,20 @@ export function QuoteDishes(props: QuoteDishesProps)
     const rows: Row[] = [];
     for (const dish of dishes)
     {
+        if (dish.productId === null)
+        {
+            rows.push({ product: null, quantity: dish.quantity ?? 0 });
+            continue;
+        }
+
         const product = products.find((p) => p.id === dish.productId);
         if (product)
             rows.push({ product: product, quantity: dish.quantity ?? guestCount });
     }
-
     rows.sort((a, b) =>
-        COURSE_ORDER.indexOf(a.product.course ?? "main") - COURSE_ORDER.indexOf(b.product.course ?? "main"));
+        COURSE_ORDER.indexOf(a.product?.course ?? "main") - COURSE_ORDER.indexOf(b.product?.course ?? "main"));
+
+    const hasALaCarte = dishes.some((d) => d.productId === null);
 
     function handleAdd(ids: number[])
     {
@@ -65,12 +76,12 @@ export function QuoteDishes(props: QuoteDishesProps)
 
     return (
         <Panel className = "p-5">
-            <div className = "mb-4 flex items-center justify-between">
-                <h2 className = "text-base font-semibold">3. Platos incluidos</h2>
-                {!readOnly && (
+            {!readOnly && (
+                <div className = "flex gap-2">
+                    {!hasALaCarte && <Button onClick = {onAddALaCarte}>+ A la carta</Button>}
                     <Button onClick = {() => setShowPicker(true)}>+ Agregar plato</Button>
-                )}
-            </div>
+                </div>
+            )}
 
             <table className = "w-full text-sm">
                 <thead>
@@ -87,31 +98,47 @@ export function QuoteDishes(props: QuoteDishesProps)
                 <tbody>
                     {rows.map((row) => {
                         const product = row.product;
+                        const productId = product ? product.id : null;
 
                         return (
-                            <tr key = {product.id}>
-                                <td>{product.course ? COURSE_LABEL[product.course] : ""}</td>
-                                <td>{product.name}</td>
+                            <tr key = {productId ?? "alc"}>
+                                <td>{product ? (product.course ? COURSE_LABEL[product.course] : "") : "Fondo"}</td>
+                                <td>
+                                    {product
+                                        ? product.name
+                                        : <>A la carta </>}
+                                </td>
                                 <td className = "text-right">
                                     {readOnly
                                         ? row.quantity
                                         : <Input
-                                              type = "number"
-                                              min = "0"
-                                              value = {row.quantity}
-                                              onChange = {(e) => onChangeQuantity(product.id, Number(e.target.value))}
-                                          />}
+                                            type = "number"
+                                            min = "0"
+                                            value = {row.quantity}
+                                            onChange = {(e) => onChangeQuantity(productId, Number(e.target.value))}
+                                        />}
                                 </td>
-                                <td className = "text-right">{product.price.toFixed(2)}</td>
-                                <td className = "text-right">{(product.price * row.quantity).toFixed(2)}</td>
+                                <td className = "text-right">{product ? product.price.toFixed(2) : "—"}</td>
+                                <td className = "text-right">{product ? (product.price * row.quantity).toFixed(2) : "—"}</td>
                                 {!readOnly && (
                                     <td className = "text-right">
-                                        <Button onClick = {() => onRemove(product.id)}>Quitar</Button>
+                                        <Button onClick = {() => onRemove(productId)}>Quitar</Button>
                                     </td>
                                 )}
                             </tr>
                         );
                     })}
+
+                    {aLaCarte && (
+                        <tr>
+                            <td>Fondo</td>
+                            <td>A la carta <span className = "text-xs text-muted">· se cobra el día</span></td>
+                            <td className = "text-right">—</td>
+                            <td className = "text-right">—</td>
+                            <td className = "text-right">—</td>
+                            {!readOnly && <td></td>}
+                        </tr>
+                    )}
                 </tbody>
             </table>
 
@@ -123,7 +150,7 @@ export function QuoteDishes(props: QuoteDishesProps)
                 <Modal title = "Agregar platos" onClose = {() => setShowPicker(false)}>
                     <ProductPicker
                         products = {products}
-                        usedIds = {dishes.map((d) => d.productId)}
+                        usedIds = {dishes.filter((d) => d.productId !== null).map((d) => d.productId as number)}
                         onAdd = {handleAdd}
                         onCancel = {() => setShowPicker(false)}
                     />

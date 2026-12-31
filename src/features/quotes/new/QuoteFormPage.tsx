@@ -90,12 +90,12 @@ export function QuoteFormPage()
         updateQuote({ dishes: [...draft.dishes, ...newDishes] });
     }
 
-    function removeProduct(productId: number)
+    function removeProduct(productId: number | null)
     {
         updateQuote({ dishes: draft.dishes.filter((d) => d.productId !== productId) });
     }
 
-    function changeDishQuantity(productId: number, quantity: number)
+    function changeDishQuantity(productId: number | null, quantity: number)
     {
         const updated: DraftDish[] = [];
         for (const dish of draft.dishes)
@@ -108,7 +108,12 @@ export function QuoteFormPage()
         updateQuote({ dishes: updated });
     }
 
-
+    function addALaCarte()
+    {
+        if (draft.dishes.some((d) => d.productId === null))
+            return;
+        updateQuote({ dishes: [...draft.dishes, { productId: null, quantity: 0 }] });
+    }
 
     return (
         <div className = "flex flex-col gap-4">
@@ -139,6 +144,8 @@ export function QuoteFormPage()
                 onAdd = {addProducts}
                 onRemove = {removeProduct}
                 onChangeQuantity = {changeDishQuantity}
+                onToggleALaCarte = {() => updateQuote({ aLaCarte: !draft.aLaCarte })}
+                onAddALaCarte = {addALaCarte}
             />
         </div>
     );
