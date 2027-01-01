@@ -24,6 +24,7 @@ export type Quote = {
     status: Status;
     items: QuoteItem[];
     guestCount: number;
+    pricePerPerson?: number;
     total: number;
     notes?: string;
 };
