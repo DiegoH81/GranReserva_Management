@@ -16,5 +16,8 @@
 			"database_id": "1ec69e6b-3f66-4f36-8af9-f93cf6fdb926",
             "migrations_dir": "migrations"
 		}
-	]
+	],
+    "observability": {
+        "enabled": true
+    }
 }
