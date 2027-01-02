@@ -9,6 +9,8 @@ import { productsRouter } from "./controllers/product";
 import { movementsRouter } from "./controllers/movements";
 import { presetsRouter } from "./controllers/presets";
 import { venuesRouter } from "./controllers/venues";
+import { quotesRouter } from "./controllers/quotes";
+import { paymentsRouter } from "./controllers/payments";
 
 const app = new Hono<{ Bindings: Env }>();
 
@@ -22,7 +24,9 @@ const routes = app
     .route("/api/products", productsRouter)
     .route("/api/stock-movements", movementsRouter)
     .route("/api/presets", presetsRouter)
-    .route("/api/venues", venuesRouter);
+    .route("/api/venues", venuesRouter)
+    .route("/api/quotes", quotesRouter)
+    .route("/api/payments", paymentsRouter);
 
 app.notFound(notFound);
 app.onError(errorHandler);
