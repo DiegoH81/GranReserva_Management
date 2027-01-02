@@ -5,6 +5,7 @@ import { notFound, errorHandler } from "./utils/middleware";
 import { usersRouter } from "./controllers/users";
 import { clientsRouter } from "./controllers/clients";
 import { inventoryRouter } from "./controllers/inventory";
+import { productsRouter } from "./controllers/product";
 
 const app = new Hono<{ Bindings: Env }>();
 
@@ -14,7 +15,8 @@ const routes = app
     .get("/api/health", (c) => c.json({ ok: true }, 200))
     .route("/api/users", usersRouter)
     .route("/api/clients", clientsRouter)
-    .route("/api/inventory", inventoryRouter);
+    .route("/api/inventory", inventoryRouter)
+    .route("/api/products", productsRouter);
 
 app.notFound(notFound);
 app.onError(errorHandler);
